@@ -26,6 +26,9 @@ export type Booking = {
   status: BookingStatus;
   adminNote: string;
   createdAt: string;
+  /** First opened in admin (supabase/opened.sql); null = not opened yet. */
+  openedAt: string | null;
+  openedBy: string;
   history: { status: BookingStatus; note: string; at: string }[];
 };
 
@@ -43,6 +46,8 @@ type Row = {
   status: BookingStatus;
   admin_note: string;
   created_at: string;
+  opened_at?: string | null;
+  opened_by?: string;
   booking_status_history: { status: BookingStatus; note: string; created_at: string }[];
 };
 
@@ -75,6 +80,8 @@ async function listBookings(): Promise<Booking[]> {
     status: r.status,
     adminNote: r.admin_note,
     createdAt: r.created_at,
+    openedAt: r.opened_at ?? null,
+    openedBy: r.opened_by ?? "",
     history: (r.booking_status_history ?? [])
       .map((h) => ({ status: h.status, note: h.note, at: h.created_at }))
       .sort((a, b) => a.at.localeCompare(b.at)),

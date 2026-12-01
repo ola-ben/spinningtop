@@ -20,28 +20,28 @@ export type SiteImage = {
 
 export const IMAGES = {
   hero: {
-    src: "/images/photos/home-workshop.jpg",
-    alt: "Illustration of a Spinning Top tailor sewing at a machine in a bright workshop, with garments on display",
+    src: "/images/illustrations/hero-spin.svg",
+    alt: "Illustration of clothes spinning in a washing drum, surrounded by a shirt on a hanger, a sneaker, a thread spool, a spray bottle and folded laundry",
     shot: "The Oluyole outlet: machines, counter or staff at work",
   },
   pillarServices: {
-    src: "/images/photos/home-garments-rail.jpg",
-    alt: "Illustration of freshly cleaned shirts hanging on a rail",
+    src: "/images/illustrations/care-services.svg",
+    alt: "Illustration of a washing machine, a freshly cleaned shirt on a hanger, and a thread spool with a needle",
     shot: "Freshly finished garments on a rail",
   },
   pillarShop: {
-    src: "/images/photos/home-products.jpg",
-    alt: "Illustration of laundry and hygiene products on shelves",
+    src: "/images/illustrations/product-shop.svg",
+    alt: "Illustration of a shopping bag, a detergent jug and a shelf of laundry and hygiene products",
     shot: "Laundry & hygiene products on a shelf, labels readable",
   },
   pillarAcademy: {
-    src: "/images/photos/home-academy.jpg",
-    alt: "Illustration of a trainer guiding learners at sewing machines",
+    src: "/images/illustrations/training-academy.svg",
+    alt: "Illustration of a trainer teaching shirt care and stain removal at a whiteboard while two learners practise pressing and take notes",
     shot: "Trainer demonstrating a technique to learners",
   },
   services: {
-    src: "/images/photos/home-ironing.jpg",
-    alt: "Illustration of a white shirt being pressed with an iron",
+    src: "/images/illustrations/everyday-care.svg",
+    alt: "Illustration of fresh laundry drying on a clothesline, with a basket of folded clothes and a small plant",
     shot: "Staff member inspecting or pressing a garment",
   },
   shop: {
@@ -55,8 +55,8 @@ export const IMAGES = {
     shot: "Learners in hands-on practice, with safety equipment",
   },
   corporate: {
-    src: "/images/photos/home-corporate.jpg",
-    alt: "Illustration of a team meeting around a conference table",
+    src: "/images/illustrations/corporate-care.svg",
+    alt: "Illustration of a delivery van, a trolley of folded linen and wrapped linen packs outside office and hotel buildings, with a service plan clipboard",
     shot: "Folded linen packed and ready for collection",
   },
 } satisfies Record<string, SiteImage>;

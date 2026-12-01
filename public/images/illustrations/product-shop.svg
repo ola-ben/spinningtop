@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t">
+  <title id="t">Laundry and hygiene products: detergent, softener, spray and powder</title>
+  <defs>
+    <linearGradient id="jug" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2bff"/>
+      <stop offset="1" stop-color="#0000c8"/>
+    </linearGradient>
+    <linearGradient id="soft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a3a3ff"/>
+      <stop offset="1" stop-color="#7c7cff"/>
+    </linearGradient>
+    <linearGradient id="bagg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eceeff"/>
+    </linearGradient>
+    <symbol id="spark" viewBox="-10 -10 20 20">
+      <path d="M0 -10 Q0 0 10 0 Q0 0 0 10 Q0 0 -10 0 Q0 0 0 -10 Z"/>
+    </symbol>
+  </defs>
+
+  <!-- background -->
+  <rect width="800" height="600" fill="#f3f4ff"/>
+  <path d="M120 160 C220 70 420 96 520 112 C650 134 762 152 752 300 C742 440 610 522 400 522 C200 522 48 482 48 342 C48 252 70 202 120 160 Z" fill="#e6e8ff"/>
+  <g fill="#d3d6ff">
+    <circle cx="96" cy="120" r="4"/><circle cx="120" cy="104" r="3"/><circle cx="700" cy="104" r="4"/>
+    <circle cx="728" cy="126" r="3"/><circle cx="770" cy="420" r="4"/><circle cx="40" cy="430" r="3"/>
+  </g>
+
+  <!-- floor + shadows -->
+  <line x1="40" y1="500" x2="770" y2="500" stroke="#313131" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="151" cy="503" rx="88" ry="7" fill="#313131" opacity=".08"/>
+  <ellipse cx="342" cy="503" rx="74" ry="7" fill="#313131" opacity=".08"/>
+  <ellipse cx="560" cy="503" rx="110" ry="7" fill="#313131" opacity=".07"/>
+
+  <!-- ───────── wall shelf ───────── -->
+  <rect x="430" y="290" width="330" height="12" rx="4" fill="#313131"/>
+  <path d="M462 302 V334 L494 302 Z" fill="#313131"/>
+  <path d="M728 302 V334 L696 302 Z" fill="#313131"/>
+
+  <!-- spray bottle -->
+  <rect x="452" y="204" width="58" height="86" rx="12" fill="#ffffff" stroke="#313131" stroke-width="3"/>
+  <rect x="453.5" y="236" width="55" height="28" fill="#0000fe"/>
+  <path d="M470 250 h22" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="470" y="186" width="22" height="20" fill="#313131"/>
+  <path d="M464 172 H512 L522 182 H500 V190 H464 Z" fill="#0000fe"/>
+  <path d="M492 190 Q490 204 480 210" fill="none" stroke="#0000fe" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#0000fe" opacity=".45">
+    <circle cx="534" cy="176" r="3"/><circle cx="546" cy="168" r="2.5"/><circle cx="544" cy="184" r="2.5"/><circle cx="556" cy="176" r="2"/>
+  </g>
+
+  <!-- fabric softener -->
+  <path d="M528 290 V224 Q528 208 544 202 V190 H576 V202 Q592 208 592 224 V290 Z" fill="url(#soft)"/>
+  <rect x="541" y="176" width="38" height="16" rx="5" fill="#0000fe"/>
+  <ellipse cx="560" cy="252" rx="22" ry="19" fill="#ffffff"/>
+  <path d="M560 240 Q570 254 566 260 Q560 266 554 260 Q550 254 560 240 Z" fill="#0000fe"/>
+  <rect x="534" y="216" width="6" height="62" rx="3" fill="#ffffff" opacity=".35"/>
+
+  <!-- powder box -->
+  <rect x="606" y="214" width="84" height="76" rx="6" fill="#ffffff" stroke="#313131" stroke-width="3"/>
+  <path d="M607.5 236 V220 Q607.5 215.5 612 215.5 H684 Q688.5 215.5 688.5 220 V236 Z" fill="#0000fe"/>
+  <g fill="none" stroke="#0000fe" stroke-width="3">
+    <circle cx="636" cy="262" r="9"/><circle cx="656" cy="256" r="6"/><circle cx="660" cy="273" r="4"/>
+  </g>
+
+  <!-- tall bottle -->
+  <rect x="702" y="206" width="40" height="84" rx="10" fill="#313131"/>
+  <rect x="710" y="192" width="24" height="16" rx="4" fill="#0000fe"/>
+  <rect x="702" y="236" width="40" height="30" fill="#ffffff"/>
+  <path d="M712 251 h20" stroke="#0000fe" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- price tag -->
+  <line x1="640" y1="302" x2="640" y2="318" stroke="#313131" stroke-width="2"/>
+  <rect x="620" y="318" width="42" height="26" rx="5" fill="#0000fe"/>
+  <path d="M630 328 h22 M630 336 h14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- ───────── stacked boxes on the floor ───────── -->
+  <rect x="470" y="430" width="104" height="70" rx="6" fill="#ffffff" stroke="#313131" stroke-width="3"/>
+  <path d="M471.5 452 V436 Q471.5 431.5 476 431.5 H568 Q572.5 431.5 572.5 436 V452 Z" fill="#0000fe"/>
+  <g fill="none" stroke="#0000fe" stroke-width="3">
+    <circle cx="508" cy="476" r="8"/><circle cx="527" cy="470" r="5"/>
+  </g>
+  <rect x="488" y="372" width="72" height="58" rx="6" fill="#8f8fff"/>
+  <rect x="488" y="372" width="72" height="16" rx="6" fill="#0000fe"/>
+  <rect x="488" y="382" width="72" height="6" fill="#0000fe"/>
+  <ellipse cx="524" cy="410" rx="16" ry="10" fill="#ffffff" opacity=".85"/>
+
+  <!-- small bottle on the floor -->
+  <rect x="600" y="438" width="40" height="62" rx="10" fill="#0000fe"/>
+  <rect x="610" y="424" width="20" height="16" rx="4" fill="#313131"/>
+  <rect x="600" y="458" width="40" height="22" fill="#ffffff"/>
+  <path d="M609 469 h22" stroke="#0000fe" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- ───────── big detergent jug ───────── -->
+  <path d="M358 348 V326 Q358 310 374 310 H380 Q396 310 396 326 V348" fill="none" stroke="#0000c8" stroke-width="13" stroke-linecap="round"/>
+  <rect x="300" y="316" width="42" height="34" fill="url(#jug)"/>
+  <rect x="276" y="340" width="132" height="160" rx="22" fill="url(#jug)"/>
+  <rect x="295" y="296" width="52" height="24" rx="6" fill="#313131"/>
+  <path d="M302 304 h38" stroke="#555555" stroke-width="2"/>
+  <rect x="288" y="358" width="8" height="122" rx="4" fill="#ffffff" opacity=".25"/>
+  <rect x="300" y="396" width="90" height="76" rx="10" fill="#ffffff"/>
+  <g fill="none" stroke="#0000fe" stroke-width="3">
+    <circle cx="330" cy="428" r="12"/><circle cx="352" cy="418" r="7"/><circle cx="356" cy="440" r="5"/>
+  </g>
+  <path d="M316 456 h58" stroke="#d6d9ff" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ───────── shopping bag with products ───────── -->
+  <path d="M100 334 V300 Q100 250 151 250 Q202 250 202 300 V334" fill="none" stroke="#313131" stroke-width="7" stroke-linecap="round"/>
+  <rect x="96" y="276" width="34" height="62" rx="9" fill="#0000fe"/>
+  <rect x="104" y="262" width="18" height="16" rx="4" fill="#313131"/>
+  <rect x="146" y="294" width="58" height="44" rx="5" fill="#8f8fff"/>
+  <rect x="146" y="294" width="58" height="14" rx="5" fill="#0000fe"/>
+  <path d="M70 330 H232 L222 500 H80 Z" fill="url(#bagg)" stroke="#313131" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M74 360 H228" stroke="#0000fe" stroke-width="6"/>
+  <use href="#spark" x="127" y="398" width="48" height="48" fill="#0000fe"/>
+  <use href="#spark" x="176" y="392" width="16" height="16" fill="#8f8fff"/>
+
+  <!-- bubbles -->
+  <g fill="#ffffff" stroke="#0000fe" stroke-width="3">
+    <circle cx="252" cy="300" r="10"/>
+    <circle cx="268" cy="270" r="6"/>
+    <circle cx="246" cy="252" r="4.5"/>
+    <circle cx="420" cy="318" r="7"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#0000fe">
+    <use href="#spark" x="372" y="252" width="30" height="30"/>
+    <use href="#spark" x="590" y="128" width="22" height="22"/>
+    <use href="#spark" x="752" y="370" width="20" height="20"/>
+    <use href="#spark" x="44" y="236" width="20" height="20"/>
+    <use href="#spark" x="430" y="196" width="14" height="14"/>
+  </g>
+</svg>

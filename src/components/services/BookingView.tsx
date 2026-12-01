@@ -11,12 +11,13 @@ import {
   createBooking,
   type Logistics,
 } from "@/lib/booking-data";
-import { clearBooking, toggleBookingService, useBookingSelection } from "@/lib/booking-store";
+import { clearBooking, setBookingServices, useBookingSelection } from "@/lib/booking-store";
 import { useLiveProducts, useLiveServices } from "@/lib/live-catalogue";
 import type { Product } from "@/lib/shop-data";
 import type { Service } from "@/lib/services-data";
 import { useHydrated, useUser } from "@/lib/user-store";
-import { BRANCHES } from "@/lib/site";
+import { BRANCHES, whatsappLink } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/SocialIcon";
 import { serviceScope } from "./ServiceCard";
 import Busy from "@/components/Busy";
 
@@ -51,6 +52,16 @@ export default function BookingView({ services: initialServices, products: initi
   const [doneId, setDoneId] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // "Request a quote" links open /book/?new=1 → start with no services ticked,
+  // then tidy the address bar. (Service pages link without it, so their service stays ticked.)
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("new") !== "1") return;
+    clearBooking();
+    url.searchParams.delete("new");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, []);
+
   // Free the preview URLs when leaving the page.
   const photosRef = useRef(photos);
   useEffect(() => {
@@ -59,6 +70,19 @@ export default function BookingView({ services: initialServices, products: initi
   useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
   const picked = services.filter((s) => selected.includes(s.id));
+
+  // Booking options: Laundry and Wet & Dry Cleaning share one box (ticking it books both).
+  const MERGED = ["laundry", "cleaning"];
+  const options = services.flatMap((s) => {
+    const both = MERGED.every((id) => services.some((x) => x.id === id));
+    if (both && s.id === MERGED[1]) return [];
+    if (both && s.id === MERGED[0]) return [{ key: "laundry-cleaning", ids: MERGED, name: "Laundry, Wet & Dry Cleaning", icon: s.icon }];
+    return [{ key: s.id, ids: [s.id], name: s.name, icon: s.icon }];
+  });
+  const toggleOption = (ids: string[]) => {
+    const on = ids.some((id) => selected.includes(id));
+    setBookingServices(on ? selected.filter((id) => !ids.includes(id)) : [...selected, ...ids]);
+  };
 
   function addPhotos(list: FileList | null) {
     if (!list) return;
@@ -145,12 +169,15 @@ export default function BookingView({ services: initialServices, products: initi
         <p className="mx-auto mt-3 max-w-sm text-center text-sm leading-relaxed text-ink/60">
           We&rsquo;ll contact you shortly by phone or WhatsApp to confirm the details and give you a quote. A copy has been sent to your email.
         </p>
-        <Link
-          href="/services/"
-          className="mt-6 flex w-full justify-center rounded-full bg-brand py-3.5 text-sm font-bold text-paper shadow-md shadow-brand/20 transition-colors hover:bg-brand-deep"
+        <a
+          href={whatsappLink(`Hello Spinning Top, I just sent booking request ${doneId}. I'd like to follow up on it.`)}
+          target="_blank"
+          rel="noopener"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-sm font-bold text-white shadow-md shadow-[#25D366]/25 transition-colors hover:bg-[#1EBE5A]"
         >
-          Back to services
-        </Link>
+          <WhatsAppIcon className="h-5 w-5" />
+          Chat with us on WhatsApp
+        </a>
       </Card>
     );
   } else if (!ready) {
@@ -194,14 +221,14 @@ export default function BookingView({ services: initialServices, products: initi
           </h2>
           <p className="mt-0.5 text-sm text-ink/55">Select all that apply</p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {services.map((s) => {
-              const on = selected.includes(s.id);
+            {options.map((o) => {
+              const on = o.ids.some((id) => selected.includes(id));
               return (
-                <li key={s.id}>
+                <li key={o.key}>
                   <label className={`${optionCls} ${on ? optionOn : optionOff}`}>
-                    <input type="checkbox" checked={on} onChange={() => toggleBookingService(s.id)} className="h-4 w-4 accent-brand" />
-                    <ServiceIcon name={s.icon} className="h-4 w-4 shrink-0 text-ink" />
-                    {s.name}
+                    <input type="checkbox" checked={on} onChange={() => toggleOption(o.ids)} className="h-4 w-4 accent-brand" />
+                    <ServiceIcon name={o.icon} className="h-4 w-4 shrink-0 text-ink" />
+                    {o.name}
                   </label>
                 </li>
               );

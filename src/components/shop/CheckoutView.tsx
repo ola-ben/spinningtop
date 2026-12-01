@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import ImageSlot from "@/components/ImageSlot";
 import { clearCart, useCart } from "@/lib/cart-store";
 import { useLiveProducts } from "@/lib/live-catalogue";
@@ -50,6 +50,31 @@ export default function CheckoutView({ products: initial }: { products: Product[
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [paying, setPaying] = useState(false);
+  const placedId = useRef<string | null>(null);
+  const busy = pending || paying;
+
+  // While the order is placed and Paystack loads, a full-screen cover sits on top:
+  // the page underneath doesn't move (no jump to the footer) and can't be scrolled.
+  useEffect(() => {
+    if (!busy) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [busy]);
+
+  // Back button on Paystack restores this page from the browser cache with the
+  // cover still showing — send the customer to the order instead (it has "Pay now").
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || !placedId.current) return;
+      router.replace(`/account/orders/?placed=${encodeURIComponent(placedId.current)}`);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [router]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,9 +105,11 @@ export default function CheckoutView({ products: initial }: { products: Product[
       setPending(false);
       return setError(res.error ?? "Could not place the order. Please try again.");
     }
+    placedId.current = res.id;
+    // Cover first, then empty the cart underneath it (so the "empty cart" never shows).
+    setPaying(true);
     clearCart();
     // Straight on to Paystack. If that fails, the order waits in My Orders with a "Pay now" button.
-    setPaying(true);
     const payErr = await startPayment(res.id);
     if (payErr) router.push(`/account/orders/?placed=${encodeURIComponent(res.id)}&payment=failed`);
   }
@@ -306,6 +333,21 @@ export default function CheckoutView({ products: initial }: { products: Product[
           className="fixed inset-x-4 bottom-6 z-50 mx-auto max-w-sm rounded-2xl bg-ink px-4 py-3 text-center text-sm font-medium text-paper shadow-lg"
         >
           {toast}
+        </div>
+      )}
+      {busy && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[80] grid place-items-center bg-paper/95 px-6 backdrop-blur-sm"
+        >
+          <div className="flex max-w-sm flex-col items-center text-center">
+            <span className="h-12 w-12 animate-spin rounded-full border-4 border-brand/15 border-t-brand motion-reduce:animate-none" aria-hidden="true" />
+            <p className="mt-5 font-display text-lg font-semibold">{paying ? "Taking you to Paystack" : "Placing your order"}</p>
+            <p className="mt-1 text-sm text-ink/60">
+              {paying ? "Your order is saved. Please don't close this page." : "This only takes a moment."}
+            </p>
+          </div>
         </div>
       )}
       <main className="min-h-[70vh] bg-ink/[0.04]">

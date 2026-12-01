@@ -4,8 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   COURSES,
+  COURSE_CATEGORIES,
+  type CourseCategory,
   ME,
   completeLesson,
   courseMinutes,
@@ -85,10 +88,164 @@ function Lock({ className = "h-4 w-4" }: { className?: string }) {
 
 /* ───────────────────────── catalogue ───────────────────────── */
 
+/* ───────────────────────── course filter ───────────────────────── */
+
+const LEVELS: Course["level"][] = ["Beginner", "Intermediate", "Advanced"];
+type CourseFilter = { category: CourseCategory | "All"; level: Course["level"] | "All" };
+const NO_FILTER: CourseFilter = { category: "All", level: "All" };
+const applyFilter = (list: Course[], f: CourseFilter) =>
+  list.filter((c) => (f.category === "All" || c.category === f.category) && (f.level === "All" || c.level === f.level));
+
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 py-1.5 pl-3 pr-1.5 text-sm font-semibold text-brand">
+      {label}
+      <button type="button" onClick={onClear} aria-label={`Remove ${label} filter`} className="grid h-6 w-6 cursor-pointer place-items-center rounded-full hover:bg-brand/15">
+        ×
+      </button>
+    </span>
+  );
+}
+
+function OptionRow({ label, count, checked, onPick }: { label: string; count: number; checked: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      disabled={count === 0}
+      onClick={onPick}
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        checked ? "border-brand bg-brand/[0.06]" : "border-ink/10 hover:border-ink/25"
+      }`}
+    >
+      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${checked ? "border-brand" : "border-ink/25"}`}>
+        {checked && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
+      </span>
+      <span className={`flex-1 text-[15px] ${checked ? "font-semibold text-ink" : "text-ink/80"}`}>{label}</span>
+      <span className="text-sm text-ink/45">{count}</span>
+    </button>
+  );
+}
+
+/** Full-screen on phones, a side panel on larger screens. Changes apply on "Show courses". */
+function FilterSheet({
+  courses,
+  value,
+  onApply,
+  onClose,
+}: {
+  courses: Course[];
+  value: CourseFilter;
+  onApply: (f: CourseFilter) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  const result = applyFilter(courses, draft);
+  // Counts reflect the other choice, so you never pick a combination with 0 courses by surprise.
+  const catCount = (cat: CourseCategory | "All") => applyFilter(courses, { ...draft, category: cat }).length;
+  const levelCount = (lvl: Course["level"] | "All") => applyFilter(courses, { ...draft, level: lvl }).length;
+  const categories = COURSE_CATEGORIES.filter((cat) => courses.some((c) => c.category === cat));
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  // Rendered on <body> so it covers the whole screen (header included), not just this section.
+  return createPortal(
+    <div className="fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-label="Filter courses">
+      <button type="button" tabIndex={-1} aria-label="Close filters" onClick={onClose} className="absolute inset-0 hidden bg-ink/40 sm:block" />
+      <div className="absolute inset-0 flex flex-col bg-paper sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[26rem] sm:shadow-2xl">
+        <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
+          <h2 className="font-display text-lg font-semibold text-ink">Filter courses</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-2xl leading-none text-ink/60 hover:bg-ink/[0.05]">
+            ×
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink/50">Category</p>
+          <div className="mt-3 flex flex-col gap-2" role="radiogroup" aria-label="Category">
+            {(["All", ...categories] as const).map((cat) => (
+              <OptionRow
+                key={cat}
+                label={cat === "All" ? "All categories" : cat}
+                count={catCount(cat)}
+                checked={draft.category === cat}
+                onPick={() => setDraft({ ...draft, category: cat })}
+              />
+            ))}
+          </div>
+
+          <p className="mt-8 text-xs font-semibold uppercase tracking-wider text-ink/50">Level</p>
+          <div className="mt-3 flex flex-col gap-2" role="radiogroup" aria-label="Level">
+            {(["All", ...LEVELS] as const).map((lvl) => (
+              <OptionRow
+                key={lvl}
+                label={lvl === "All" ? "All levels" : lvl}
+                count={levelCount(lvl)}
+                checked={draft.level === lvl}
+                onPick={() => setDraft({ ...draft, level: lvl })}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-3 border-t border-ink/10 bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            onClick={() => setDraft(NO_FILTER)}
+            className="cursor-pointer rounded-full border border-ink/15 px-5 py-3 text-sm font-semibold text-ink hover:border-ink/40"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onApply(draft);
+              onClose();
+            }}
+            className="flex-1 cursor-pointer rounded-full bg-brand py-3 text-sm font-bold text-paper hover:bg-brand-deep"
+          >
+            Show {result.length} course{result.length === 1 ? "" : "s"}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Course card: opens the course video (new tab) when it has one, else the course page. */
+function CourseCardLink({ course, children }: { course: Course; children: React.ReactNode }) {
+  const cls = "group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper transition-shadow hover:shadow-lg";
+  return course.videoUrl ? (
+    <a href={course.videoUrl} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`Watch: ${course.title}`}>
+      {children}
+    </a>
+  ) : (
+    <Link href={`${BASE}/course/?c=${course.id}`} className={cls}>
+      {children}
+    </Link>
+  );
+}
+
 export function Catalogue() {
   const s = useAcademy();
-  const courses = COURSES.filter((c) => !s.hidden[c.id]);
+  const visible = COURSES.filter((c) => !s.hidden[c.id]);
   const mine = COURSES.filter((c) => isEnrolled(s, c.id));
+  const [filter, setFilter] = useState<CourseFilter>(NO_FILTER);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const courses = applyFilter(visible, filter);
+  const active = (filter.category !== "All" ? 1 : 0) + (filter.level !== "All" ? 1 : 0);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="font-mono text-xs uppercase tracking-wider text-brand">Spinning Top Academy</p>
@@ -104,15 +261,60 @@ export function Catalogue() {
         )}
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Filter bar: one button → full-screen filter options (side panel on larger screens) */}
+      <div className="mt-8 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFilterOpen(true)}
+          aria-haspopup="dialog"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/15 bg-paper px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          Filter
+          {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-paper">{active}</span>}
+        </button>
+        {filter.category !== "All" && (
+          <FilterChip label={filter.category} onClear={() => setFilter({ ...filter, category: "All" })} />
+        )}
+        {filter.level !== "All" && <FilterChip label={filter.level} onClear={() => setFilter({ ...filter, level: "All" })} />}
+        <p className="ml-auto text-sm text-ink/55">
+          {courses.length} course{courses.length === 1 ? "" : "s"}
+        </p>
+      </div>
+      {filterOpen && <FilterSheet courses={visible} value={filter} onApply={setFilter} onClose={() => setFilterOpen(false)} />}
+
+      {courses.length === 0 && (
+        <div className="mt-6 rounded-2xl border border-dashed border-ink/15 p-10 text-center">
+          <p className="font-semibold text-ink">No courses match these filters.</p>
+          <button type="button" onClick={() => setFilter(NO_FILTER)} className="mt-3 cursor-pointer text-sm font-semibold text-brand hover:underline">
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => {
           const enrolled = isEnrolled(s, c.id);
           const prog = courseProgress(s, c);
           return (
-            <Link key={c.id} href={`${BASE}/course/?c=${c.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper transition-shadow hover:shadow-lg">
+            <CourseCardLink key={c.id} course={c}>
               <div className="relative aspect-[16/10] overflow-hidden bg-tint">
                 <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                {c.videoUrl && (
+                  <>
+                    <span className="absolute inset-0 bg-ink/20 transition-colors group-hover:bg-ink/10" aria-hidden="true" />
+                    {/* Play button: white circle, blue play icon */}
+                    <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-paper shadow-xl shadow-ink/25 ring-4 ring-paper/40 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 text-brand" fill="currentColor">
+                        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+                      </svg>
+                    </span>
+                  </>
+                )}
                 <span className="absolute left-3 top-3 rounded-full bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink">{c.level}</span>
+                <span className="absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[11px] font-semibold text-paper">{c.category}</span>
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="font-display text-lg font-semibold tracking-tight text-ink">{c.title}</h2>
@@ -132,7 +334,7 @@ export function Catalogue() {
                   <p className="mt-4 font-display text-xl font-semibold text-ink">{formatNaira(priceOf(s, c))}</p>
                 )}
               </div>
-            </Link>
+            </CourseCardLink>
           );
         })}
       </div>
@@ -161,7 +363,9 @@ export function CoursePage() {
       </Link>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-brand">{c.level}</p>
+          <p className="font-mono text-xs uppercase tracking-wider text-brand">
+            {c.category} · {c.level}
+          </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{c.title}</h1>
           <p className="mt-4 text-ink/65">{c.description}</p>
 

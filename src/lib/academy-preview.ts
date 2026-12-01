@@ -11,9 +11,18 @@ export type LessonKind = "video" | "pdf" | "quiz";
 export type QuizQuestion = { q: string; options: string[]; answer: number };
 export type Lesson = { id: string; title: string; kind: LessonKind; minutes: number; free?: boolean; quiz?: QuizQuestion[] };
 export type Module = { title: string; lessons: Lesson[] };
+/* Course areas from the Brand Book (p.8: laundry operations, wet & dry cleaning, stain
+   treatment, ironing, fabric care, business management, customer service, occupational
+   safety), plus Digital skills and AI skills. */
+export const COURSE_CATEGORIES = ["Fabric care", "Cleaning & stains", "Business & service", "Safety", "Digital skills", "AI skills"] as const;
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
+
 export type Course = {
   id: string;
   title: string;
+  category: CourseCategory;
+  /** Where the course card goes when clicked (e.g. the course video). */
+  videoUrl?: string;
   tagline: string;
   description: string;
   price: number;
@@ -35,21 +44,19 @@ const quizStains: QuizQuestion[] = [
   { q: "Oil-based stains need…", options: ["A solvent or degreaser", "Only water", "Salt", "Sunlight"], answer: 0 },
   { q: "When removing a stain you should…", options: ["Rub hard", "Blot from the outside in", "Scrub in circles", "Use a brush first"], answer: 1 },
 ];
-const quizBusiness: QuizQuestion[] = [
-  { q: "The biggest running cost for most laundries is usually…", options: ["Detergent", "Labour and power", "Hangers", "Bags"], answer: 1 },
-  { q: "A good pricing method starts from…", options: ["Competitor prices only", "Your cost per item plus margin", "Guessing", "Customer budget"], answer: 1 },
-];
 
 export const COURSES: Course[] = [
   {
     id: "dry-cleaning-fundamentals",
     title: "Professional Dry Cleaning Fundamentals",
+    category: "Cleaning & stains",
+    videoUrl: "https://t.me/c/2670512876/17/46",
     tagline: "Clean, press and finish garments to a professional standard.",
     description:
       "A complete beginner course on how a professional dry cleaner works: reading care labels, sorting, cleaning methods, pressing and finishing, and handing back a garment the customer is proud of.",
     price: 45000,
     level: "Beginner",
-    image: "/images/photos/home-workshop.jpg",
+    image: "/images/photos/garments-rail.jpg",
     instructor: "Spinning Top Academy",
     access: "6 months",
     outcomes: ["Read any care label with confidence", "Choose the right cleaning method", "Press shirts, suits and native wear neatly", "Run quality checks before hand-back"],
@@ -83,11 +90,13 @@ export const COURSES: Course[] = [
   {
     id: "stain-removal",
     title: "Stain Removal Masterclass",
+    category: "Cleaning & stains",
+    videoUrl: "https://t.me/c/2670512876/17/47",
     tagline: "Remove the stains other cleaners give up on.",
     description: "Hands-on methods for the stains you see every day — oil, blood, ink, wine, sweat and rust — and how to treat them without damaging the fabric.",
     price: 25000,
     level: "Intermediate",
-    image: "/images/photos/home-garments-rail.jpg",
+    image: "/images/photos/detergent-bubbles.jpg",
     instructor: "Spinning Top Academy",
     access: "6 months",
     outcomes: ["Identify a stain by type", "Pick the right chemical and method", "Avoid colour run and fabric damage"],
@@ -111,31 +120,121 @@ export const COURSES: Course[] = [
     ],
   },
   {
+    id: "ironing-pressing",
+    title: "Ironing & Pressing Essentials",
+    category: "Fabric care",
+    videoUrl: "https://t.me/c/2670512876/17/46",
+    tagline: "Crisp shirts, sharp trousers and neat native wear, every time.",
+    description: "Learn the right heat for each fabric, how to press without shine or scorch marks, and how to finish and fold garments the way professional cleaners do.",
+    price: 20000,
+    level: "Beginner",
+    image: "/images/photos/pressing-shirt.jpg",
+    instructor: "Spinning Top Academy",
+    access: "6 months",
+    outcomes: ["Match iron heat to the fabric", "Press shirts and trousers neatly", "Avoid shine, scorch and double creases"],
+    modules: [
+      {
+        title: "Pressing basics",
+        lessons: [
+          { id: "ip-1", title: "Irons, boards and steam", kind: "video", minutes: 6, free: true },
+          { id: "ip-2", title: "Heat settings by fabric", kind: "video", minutes: 10 },
+          { id: "ip-3", title: "Shirts in eight steps", kind: "video", minutes: 12 },
+        ],
+      },
+    ],
+  },
+  {
     id: "laundry-business",
     title: "Starting a Laundry Business",
+    category: "Business & service",
+    videoUrl: "https://t.me/c/2670512876/17/47",
     tagline: "Plan, price and run a profitable laundry in Nigeria.",
     description: "From choosing a location and equipment to pricing, staff and getting your first 100 customers. Built from how Spinning Top runs its own outlets.",
     price: 60000,
     level: "Beginner",
-    image: "/images/photos/home-folded-laundry.jpg",
+    image: "/images/photos/laundry-room.jpg",
     instructor: "Spinning Top Academy",
     access: "Lifetime",
-    outcomes: ["Work out your start-up budget", "Set prices that make a profit", "Hire and train staff", "Win and keep customers"],
+    outcomes: ["Work out your start-up budget", "Set prices that make a profit", "Win and keep customers"],
     modules: [
       {
-        title: "Planning",
+        title: "Planning and running it",
         lessons: [
           { id: "lb-1", title: "Is a laundry business right for you?", kind: "video", minutes: 7, free: true },
           { id: "lb-2", title: "Location, equipment and budget", kind: "video", minutes: 15 },
-          { id: "lb-3", title: "Start-up budget template", kind: "pdf", minutes: 6 },
+          { id: "lb-3", title: "Pricing for profit", kind: "video", minutes: 14 },
         ],
       },
+    ],
+  },
+  {
+    id: "workplace-safety",
+    title: "Workplace Safety & Chemical Handling",
+    category: "Safety",
+    videoUrl: "https://t.me/c/2670512876/17/46",
+    tagline: "Work safely with cleaning chemicals, steam and machines.",
+    description: "Safe storage and handling of cleaning chemicals, protective equipment, machine and steam safety, and what to do if something goes wrong.",
+    price: 18000,
+    level: "Beginner",
+    image: "/images/photos/tailor-at-work.jpg",
+    instructor: "Spinning Top Academy",
+    access: "6 months",
+    outcomes: ["Read safety labels", "Store and mix chemicals safely", "Use protective equipment correctly"],
+    modules: [
       {
-        title: "Running it",
+        title: "Staying safe",
         lessons: [
-          { id: "lb-4", title: "Pricing for profit", kind: "video", minutes: 14 },
-          { id: "lb-5", title: "Staff, shifts and training", kind: "video", minutes: 12 },
-          { id: "lb-6", title: "Quiz: business basics", kind: "quiz", minutes: 4, quiz: quizBusiness },
+          { id: "ws-1", title: "Why safety comes first", kind: "video", minutes: 5, free: true },
+          { id: "ws-2", title: "Labels, storage and never-mix rules", kind: "video", minutes: 12 },
+          { id: "ws-3", title: "Machine and steam safety", kind: "video", minutes: 10 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "digital-marketing",
+    title: "Digital Marketing for Small Businesses",
+    category: "Digital skills",
+    videoUrl: "https://t.me/c/2670512876/17/47",
+    tagline: "Get found online and turn followers into paying customers.",
+    description: "Set up a WhatsApp Business catalogue, a Google business profile and Instagram posts that bring real enquiries — with simple weekly routines you can keep up.",
+    price: 30000,
+    level: "Beginner",
+    image: "/images/photos/folded-laundry.jpg",
+    instructor: "Spinning Top Academy",
+    access: "Lifetime",
+    outcomes: ["Set up WhatsApp Business and a catalogue", "Appear on Google Maps", "Plan a month of posts in an hour"],
+    modules: [
+      {
+        title: "Get found",
+        lessons: [
+          { id: "dm-1", title: "Where your customers look", kind: "video", minutes: 6, free: true },
+          { id: "dm-2", title: "WhatsApp Business step by step", kind: "video", minutes: 14 },
+          { id: "dm-3", title: "Posts that bring enquiries", kind: "video", minutes: 10 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ai-for-business",
+    title: "AI Tools for Everyday Business",
+    category: "AI skills",
+    videoUrl: "https://t.me/c/2670512876/17/46",
+    tagline: "Use AI assistants to save hours on writing, replies and planning.",
+    description: "A practical, no-jargon introduction to AI assistants: writing captions and price lists, drafting customer replies, planning schedules — and checking the results before you use them.",
+    price: 35000,
+    level: "Beginner",
+    image: "/images/photos/corporate-meeting.jpg",
+    instructor: "Spinning Top Academy",
+    access: "Lifetime",
+    outcomes: ["Write clear prompts", "Draft posts and replies faster", "Check AI answers before using them"],
+    modules: [
+      {
+        title: "Getting started",
+        lessons: [
+          { id: "ai-1", title: "What AI assistants can and can't do", kind: "video", minutes: 8, free: true },
+          { id: "ai-2", title: "Writing a good prompt", kind: "video", minutes: 12 },
+          { id: "ai-3", title: "Checking facts and keeping data private", kind: "video", minutes: 9 },
         ],
       },
     ],
@@ -285,11 +384,11 @@ export const STUDENTS: Student[] = [
   },
   {
     id: "s2", name: "Tunde Bakare", email: "tunde.b@example.com", phone: "0805 000 2202",
-    enrolments: [{ courseId: "laundry-business", enrolledAt: d(15), progress: 67, quizAvg: 50, watchMinutes: 41, lastActive: d(2, 21) }],
+    enrolments: [{ courseId: "stain-removal", enrolledAt: d(15), progress: 67, quizAvg: 33, watchMinutes: 41, lastActive: d(2, 21) }],
     activity: [
-      { at: d(2, 21), text: "Scored 50% on “Quiz: business basics” (retake available)" },
-      { at: d(4, 20), text: "Completed “Pricing for profit”" },
-      { at: d(6, 8), text: "Downloaded “Start-up budget template”" },
+      { at: d(2, 21), text: "Scored 33% on “Quiz: stain treatments” (retake available)" },
+      { at: d(4, 20), text: "Completed “Oil and grease”" },
+      { at: d(6, 8), text: "Downloaded “Stain chart (download)”" },
     ],
   },
   {
@@ -304,12 +403,10 @@ export const STUDENTS: Student[] = [
     id: "s4", name: "Chinedu Eze", email: "chinedu.e@example.com", phone: "0701 000 4404",
     enrolments: [
       { courseId: "stain-removal", enrolledAt: d(5), progress: 83, quizAvg: 100, watchMinutes: 45, lastActive: d(0, 13) },
-      { courseId: "laundry-business", enrolledAt: d(5), progress: 17, quizAvg: null, watchMinutes: 7, lastActive: d(3, 22) },
     ],
     activity: [
       { at: d(0, 13), text: "Scored 100% on “Quiz: stain treatments”" },
       { at: d(1, 12), text: "Completed “Blood, sweat and protein stains”" },
-      { at: d(3, 22), text: "Opened “Is a laundry business right for you?”" },
     ],
   },
   {
@@ -319,10 +416,10 @@ export const STUDENTS: Student[] = [
   },
   {
     id: "s6", name: "Ibrahim Musa", email: "ibrahim.m@example.com", phone: "0909 000 6606",
-    enrolments: [{ courseId: "laundry-business", enrolledAt: d(40), progress: 100, quizAvg: 100, watchMinutes: 58, lastActive: d(12, 11) }],
+    enrolments: [{ courseId: "dry-cleaning-fundamentals", enrolledAt: d(40), progress: 100, quizAvg: 100, watchMinutes: 104, lastActive: d(12, 11) }],
     activity: [
-      { at: d(12, 11), text: "Downloaded certificate — Starting a Laundry Business" },
-      { at: d(12, 10), text: "Scored 100% on “Quiz: business basics”" },
+      { at: d(12, 11), text: "Downloaded certificate — Dry Cleaning Fundamentals" },
+      { at: d(12, 10), text: "Scored 100% on “Quiz: cleaning basics”" },
     ],
   },
   {

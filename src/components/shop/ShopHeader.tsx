@@ -240,15 +240,14 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
           </div>
 
           <div className="mt-auto border-t border-ink/10 p-5">
-            <a
+            <Link
               href={QUOTE_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
+              onClick={() => setDrawer(false)}
               tabIndex={drawer ? 0 : -1}
               className="block rounded-full bg-brand py-3 text-center text-sm font-bold text-paper transition-colors hover:bg-brand-deep"
             >
               Request a quote
-            </a>
+            </Link>
           </div>
         </nav>
       </div>

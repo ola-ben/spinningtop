@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { QUOTE_LINK, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/SocialIcon";
 
@@ -93,10 +94,8 @@ export default function FloatingActions({
           showBar ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
       >
-        <a
+        <Link
           href={QUOTE_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
           tabIndex={showBar ? 0 : -1}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-sm font-bold text-paper shadow-lg shadow-brand/20 transition-colors active:bg-brand-deep"
         >
@@ -104,7 +103,7 @@ export default function FloatingActions({
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
           </svg>
-        </a>
+        </Link>
       </div>
       )}
     </div>

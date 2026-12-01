@@ -52,9 +52,9 @@ export default function ComingSoon({ page }: { page: ComingSoonPage }) {
             </p>
 
             <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
-              <a href={QUOTE_LINK} target="_blank" rel="noopener noreferrer" className="btn-pill">
+              <Link href={QUOTE_LINK} className="btn-pill">
                 Request a quote <ArrowIcon />
-              </a>
+              </Link>
               <Link href="/" className="btn-pill-ghost">
                 Back to home
               </Link>

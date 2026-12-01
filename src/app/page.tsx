@@ -12,6 +12,7 @@ import {
   BRANCHES,
   GOOGLE_RATING,
   LINK_HUB,
+  QUOTE_LINK,
   PHONE_E164,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -129,12 +130,12 @@ const JSON_LD = {
   })),
 };
 
-/** Enquiry link: opens the Linktree hub. */
+/** Enquiry link: opens the booking form (nothing pre-ticked). */
 function ExternalCta({ className, children }: { className: string; children: React.ReactNode }) {
   return (
-    <a href={LINK_HUB} target="_blank" rel="noopener noreferrer" className={className}>
+    <Link href={QUOTE_LINK} className={className}>
       {children}
-    </a>
+    </Link>
   );
 }
 

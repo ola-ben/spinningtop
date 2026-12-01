@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BRANCHES, LINK_HUB, PHONE_DISPLAY, PHONE_E164, SOCIALS, whatsappLink } from "@/lib/site";
+import { BRANCHES, QUOTE_LINK, PHONE_DISPLAY, PHONE_E164, SOCIALS, whatsappLink } from "@/lib/site";
 import SocialIcon from "@/components/SocialIcon";
 
 type FooterLink = { label: string; href: string; external?: boolean };
@@ -35,7 +35,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "WhatsApp", href: whatsappLink(), external: true },
       { label: `Call ${PHONE_DISPLAY}`, href: `tel:${PHONE_E164}`, external: true },
-      { label: "Request a quote", href: LINK_HUB, external: true },
+      { label: "Request a quote", href: QUOTE_LINK },
       ...BRANCHES.map((b) => ({ label: b.name, href: b.mapUrl, external: true })),
     ],
   },

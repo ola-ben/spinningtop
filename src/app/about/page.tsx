@@ -4,7 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ArrowIcon from "@/components/ArrowIcon";
 import FloatingActions from "@/components/FloatingActions";
-import { BRANCHES, LINK_HUB, PHONE_DISPLAY, PHONE_E164, SITE_NAME, whatsappLink } from "@/lib/site";
+import { BRANCHES, QUOTE_LINK, PHONE_DISPLAY, PHONE_E164, SITE_NAME, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -162,9 +162,9 @@ export default function AboutPage() {
                 Tell us what you need. We&rsquo;ll inspect and quote first.
               </h2>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href={LINK_HUB} target="_blank" rel="noopener noreferrer" className="btn-pill">
+                <Link href={QUOTE_LINK} className="btn-pill">
                   Request a quote <ArrowIcon />
-                </a>
+                </Link>
                 <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-pill-ghost">
                   Chat on WhatsApp
                 </a>

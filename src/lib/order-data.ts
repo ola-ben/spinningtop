@@ -46,6 +46,9 @@ export type Order = {
   channel: string;
   adminNote: string;
   createdAt: string;
+  /** First opened in Admin → Orders (supabase/opened.sql); null = not opened yet. */
+  openedAt: string | null;
+  openedBy: string;
   items: OrderItem[];
   history: OrderEvent[];
 };
@@ -72,6 +75,8 @@ type Row = {
   channel: string;
   admin_note: string;
   created_at: string;
+  opened_at?: string | null;
+  opened_by?: string;
   order_items: { product_id: string | null; name: string; size: string; image_url: string | null; unit_price: number; qty: number }[];
   order_status_history: { status: OrderStatus; note: string; created_at: string }[];
 };
@@ -101,6 +106,8 @@ const toOrder = (r: Row): Order => ({
   channel: r.channel,
   adminNote: r.admin_note,
   createdAt: r.created_at,
+  openedAt: r.opened_at ?? null,
+  openedBy: r.opened_by ?? "",
   items: (r.order_items ?? []).map((i) => ({
     productId: i.product_id,
     name: i.name,

@@ -19,8 +19,9 @@ export const WA_MESSAGES = {
   corporate: "Hello Spinning Top, I'd like to request a corporate quote for my organisation.",
 } as const;
 
-/** "Request a quote" and enquiry buttons go to the Linktree hub. */
-export const QUOTE_LINK = LINK_HUB;
+/** "Request a quote" and enquiry buttons open the booking form with nothing pre-ticked
+    (?new=1 clears any services picked earlier — see BookingView). */
+export const QUOTE_LINK = "/book/?new=1";
 
 /**
  * Canonical site URL, used for social previews, sitemap and structured data.
