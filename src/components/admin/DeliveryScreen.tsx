@@ -7,7 +7,7 @@ import Busy from "@/components/Busy";
 import { toast } from "./Toast";
 import { Badge, Card, Field, PageHeader, btn, inputClass, table } from "./ui";
 
-/* /admin/delivery — areas customers can choose at checkout, with the Holt
+/* /admin/delivery — areas customers can choose at checkout, with the
    delivery fee for each. Changes show on the website straight away. */
 
 type Notice = { ok: boolean; text: string } | null;
@@ -33,7 +33,7 @@ export default function DeliveryScreen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Delivery" description="Areas customers can choose at checkout and what Holt delivery costs for each." />
+      <PageHeader title="Delivery" description="Areas customers can choose at checkout and the delivery fee for each." />
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
@@ -50,7 +50,7 @@ export default function DeliveryScreen() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Holt delivery areas" description={loading ? undefined : `${activeCount} shown at checkout`} className="lg:col-span-2" flush>
+        <Card title="Delivery areas" description={loading ? undefined : `${activeCount} shown at checkout`} className="lg:col-span-2" flush>
           <div className={table.wrap}>
             <table className={table.table}>
               <thead>
@@ -164,24 +164,6 @@ export default function DeliveryScreen() {
             </form>
           </Card>
 
-          <Card title="Delivery companies">
-            <ul className="flex flex-col divide-y divide-ink/[0.06]">
-              <li className="flex items-center justify-between gap-3 py-3 first:pt-0">
-                <div>
-                  <p className="text-sm font-semibold">Holt</p>
-                  <p className="text-xs text-ink/55">Fixed price per area (this list)</p>
-                </div>
-                <Badge tone="green">Live</Badge>
-              </li>
-              <li className="flex items-center justify-between gap-3 py-3 last:pb-0">
-                <div>
-                  <p className="text-sm font-semibold">Kwik</p>
-                  <p className="text-xs text-ink/55">Live prices once their API is connected</p>
-                </div>
-                <Badge tone="amber">Coming soon</Badge>
-              </li>
-            </ul>
-          </Card>
         </div>
       </div>
     </div>

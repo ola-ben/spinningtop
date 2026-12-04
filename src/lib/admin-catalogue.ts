@@ -18,7 +18,9 @@ import { IMAGE_BUCKET, db } from "./supabase";
 const friendly = (message: string) =>
   /row-level security|permission denied|JWT|not authorized/i.test(message)
     ? "Not allowed — sign in again with an admin account."
-    : message;
+    : /sizes/.test(message) && /column|schema cache/i.test(message)
+      ? "Sizes aren't set up yet — run supabase/product-sizes.sql in Supabase."
+      : message;
 
 const fail = (what: string, message: string) => new Error(`${what}: ${friendly(message)}`);
 
@@ -131,6 +133,19 @@ export async function saveProduct(formData: FormData, existing?: AdminProduct): 
   if (compareAtPrice !== null && (!Number.isInteger(compareAtPrice) || compareAtPrice < 0))
     return "Compare-at price must be a whole number.";
 
+  // Sizes (S, M, L…): only sent when sizes are on, or were on before (so normal products
+  // keep saving even before supabase/product-sizes.sql has been run).
+  const sizesOn = formData.get("sizesEnabled") === "on";
+  let sizes: string[] = [];
+  try {
+    const parsed = JSON.parse(text(formData, "sizes") || "[]");
+    if (Array.isArray(parsed)) sizes = [...new Set(parsed.map((x) => String(x).trim().slice(0, 20)).filter(Boolean))].slice(0, 30);
+  } catch {
+    sizes = [];
+  }
+  if (sizesOn && sizes.length === 0) return "Pick at least one size, or turn sizes off.";
+  const sendSizes = sizesOn || (existing?.sizes?.length ?? 0) > 0;
+
   const id = existing?.id ?? slugify(text(formData, "slug") || `${name} ${size}`);
   if (!id) return "Enter a web address using letters or numbers.";
 
@@ -149,6 +164,7 @@ export async function saveProduct(formData: FormData, existing?: AdminProduct): 
       in_stock: formData.get("inStock") === "on",
       status: formData.get("intent") === "draft" ? "draft" : "published",
       image_credit: text(formData, "imageCredit") || null,
+      ...(sendSizes ? { sizes: sizesOn ? sizes : [] } : {}),
       ...(uploaded ? { image_url: uploaded } : removeImage ? { image_url: null } : {}),
     };
 

@@ -376,7 +376,7 @@ const PRIVACY_SOURCE: LegalDoc = {
           "QServers — website hosting and our email server (order and booking emails are sent from noreply@spinningtop.ng).",
           "Supabase — secure database and sign-in service for accounts, orders, bookings and uploaded booking photos.",
           'Google — optional "Continue with Google" sign-in.',
-          "Holt — delivery of orders you choose to have delivered (we share your name, phone number and delivery address). Kwik may be added as a delivery option in future.",
+          "Delivery riders we arrange — delivery of orders you choose to have delivered (we share your name, phone number and delivery address).",
           "WhatsApp (Meta) — messaging, when you choose to contact us or we reply to you on WhatsApp.",
         ),
         p(

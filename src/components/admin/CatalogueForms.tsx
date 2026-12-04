@@ -123,6 +123,103 @@ function ImagePicker({ current, label, hint }: { current?: string; label: string
 
 /* ───────────────────────── product form ───────────────────────── */
 
+const QUICK_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+
+/** "This product comes in sizes" switch → size buttons (S, M, L…) + your own sizes.
+    Saved as the hidden `sizes` field (JSON); empty = no sizes. */
+function SizesCard({ initial }: { initial: string[] }) {
+  const [on, setOn] = useState(initial.length > 0);
+  const [sizes, setSizes] = useState<string[]>(initial);
+  const [custom, setCustom] = useState("");
+  const toggle = (s: string) => setSizes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
+  // Keep the usual order: XS, S, M, L, XL, XXL first, then your own sizes as added.
+  const ordered = [...QUICK_SIZES.filter((s) => sizes.includes(s)), ...sizes.filter((s) => !QUICK_SIZES.includes(s))];
+  const addCustom = () => {
+    const v = custom.trim().slice(0, 20);
+    if (v && !sizes.includes(v)) setSizes([...sizes, v]);
+    setCustom("");
+  };
+
+  return (
+    <Card title="Sizes" description="For clothing and other items sold in sizes. Leave off for normal products.">
+      <input type="hidden" name="sizesEnabled" value={on ? "on" : ""} />
+      <input type="hidden" name="sizes" value={JSON.stringify(on ? ordered : [])} />
+      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-ink/10 p-4">
+        <span>
+          <span className="block text-sm font-semibold">This product comes in sizes</span>
+          <span className="block text-xs text-ink/55">Customers must choose a size before adding it to the cart.</span>
+        </span>
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 cursor-pointer accent-brand" />
+      </label>
+
+      {on && (
+        <div className="mt-4 flex flex-col gap-4">
+          <div>
+            <p className="text-sm font-semibold">Tap the sizes you sell</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {QUICK_SIZES.map((s) => {
+                const picked = sizes.includes(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() => toggle(s)}
+                    className={`min-w-12 cursor-pointer rounded-xl border-2 px-3 py-2 text-sm font-semibold transition-colors ${
+                      picked ? "border-brand bg-brand text-paper" : "border-ink/15 text-ink hover:border-brand"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Other sizes</p>
+            <p className="text-xs text-ink/55">e.g. 38, 40, 42 for shoes, or &ldquo;Free size&rdquo;</p>
+            <div className="mt-2 flex gap-2">
+              <input
+                value={custom}
+                onChange={(e) => setCustom(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustom();
+                  }
+                }}
+                maxLength={20}
+                placeholder="Type a size"
+                className={inputClass}
+              />
+              <button type="button" onClick={addCustom} className={btn.secondary}>
+                Add
+              </button>
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Customers will see</p>
+            {ordered.length ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ordered.map((s) => (
+                  <span key={s} className="inline-flex items-center gap-1 rounded-full bg-brand/10 py-1 pl-3 pr-1 text-sm font-semibold text-brand">
+                    {s}
+                    <button type="button" onClick={() => toggle(s)} aria-label={`Remove size ${s}`} className="grid h-6 w-6 cursor-pointer place-items-center rounded-full hover:bg-brand/15">
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-sm text-amber-700">Pick at least one size, or turn sizes off.</p>
+            )}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export function ProductForm({ product, categories }: { product?: AdminProduct; categories: string[] }) {
   const router = useRouter();
   const [state, action] = useActionState<FormState, FormData>(async (_prev, formData) => {
@@ -198,6 +295,8 @@ export function ProductForm({ product, categories }: { product?: AdminProduct; c
               )}
             </div>
           </Card>
+
+          <SizesCard initial={product?.sizes ?? []} />
 
           <Card title="Usage & safety" description="Brand Book p.14 — show instructions and hazard information where relevant.">
             <div className="grid gap-4">

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV } from "@/lib/site";
+import { CAREERS_LINK, NAV } from "@/lib/site";
 import { useUser } from "@/lib/user-store";
 
 export default function SiteHeader() {
@@ -110,6 +110,9 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
+            <a href={CAREERS_LINK.href} target="_blank" rel="noopener noreferrer" className="py-1 text-ink/70 transition-colors hover:text-brand">
+              {CAREERS_LINK.label} ↗
+            </a>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -179,6 +182,19 @@ export default function SiteHeader() {
               </Link>
             );
           })}
+          <a
+            href={CAREERS_LINK.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={open ? 0 : -1}
+            onClick={() => setOpen(false)}
+            style={{ transitionDelay: open ? `${120 + NAV.length * 50}ms` : "0ms" }}
+            className={`flex items-center gap-3 font-display text-3xl font-bold tracking-tight transition-all duration-300 hover:opacity-70 ${
+              open ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
+            }`}
+          >
+            {CAREERS_LINK.label} ↗
+          </a>
         </nav>
 
         <div className="flex flex-col gap-3 border-t border-paper/20 pt-6">

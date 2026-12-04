@@ -173,14 +173,13 @@ foreach (($o['items'] ?? []) as $it) {
     ' &times; ' . (int) $it['qty'] . '</td><td align="right" style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#222;white-space:nowrap;">' .
     $naira($it['unit_price'] * $it['qty']) . '</td></tr>';
 }
-// Delivery (Holt, by area) — the fee was set by the database at checkout.
+// Delivery (fee per area) — the fee was set by the database at checkout.
 $deliveryFee = (int) ($o['delivery_fee'] ?? 0);
 $deliveryArea = trim($o['delivery_area'] ?? '');
-$courier = ['holt' => 'Holt', 'kwik' => 'Kwik'][$o['delivery_courier'] ?? ''] ?? '';
 $orderTotal = (int) ($o['subtotal'] ?? 0) + $deliveryFee;
 if (($o['fulfilment'] ?? '') === 'delivery' && $deliveryArea !== '') {
   $rows .= '<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#222;">Delivery' .
-    ($courier !== '' ? ' &middot; ' . $h($courier) : '') . ' &middot; ' . $h($deliveryArea) .
+    ' &middot; ' . $h($deliveryArea) .
     '</td><td align="right" style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#222;white-space:nowrap;">' .
     $naira($deliveryFee) . '</td></tr>';
 }
@@ -234,7 +233,7 @@ if ($o['status'] === 'Received' && !empty($config['admin_email'])) {
     $line('Phone', $h($o['phone'] ?: '—')) .
     $line('Email', $h($o['email'])) .
     $line($pickup ? 'Pickup at' : 'Deliver to', $pickup ? $h($o['outlet'] ?: '—') : $h($o['delivery_address'] ?: '—') . ($deliveryArea !== '' ? ' (' . $h($deliveryArea) . ')' : '')) .
-    (!$pickup && $deliveryArea !== '' ? $line('Delivery by', $h($courier ?: 'Holt') . ' &middot; ' . $naira($deliveryFee)) : '') .
+    (!$pickup && $deliveryArea !== '' ? $line('Delivery fee', $naira($deliveryFee)) : '') .
     $line('Payment', ($o['payment_status'] ?? '') === 'paid' ? 'Paid online' : 'Awaiting online payment') .
     ($custNote !== '' ? $line('Customer note', $h($custNote)) : '');
   $btn = function ($href, $label, $bg) {

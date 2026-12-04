@@ -13,7 +13,6 @@ import {
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { useAdminSession } from "@/lib/admin-auth";
 import { toast } from "./Toast";
-import { courierName } from "@/lib/delivery";
 import { formatNaira } from "@/lib/shop-data";
 import { Badge, STATUS_TONE, Toolbar, btn, inputClass, table } from "./ui";
 import Busy from "@/components/Busy";
@@ -418,7 +417,7 @@ function OrderDetails({
             {o.fulfilment === "delivery" && o.deliveryArea && (
               <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
-                  Delivery · {courierName(o.deliveryCourier)} · {o.deliveryArea}
+                  Delivery · {o.deliveryArea}
                 </span>
                 <span className="font-semibold tabular-nums">
                   {formatNaira(o.deliveryFee)}

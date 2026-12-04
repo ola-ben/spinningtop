@@ -23,6 +23,8 @@ export type ProductRow = {
   price: number;
   compare_at_price: number | null;
   in_stock: boolean;
+  /** supabase/product-sizes.sql — missing until that file is run. */
+  sizes?: string[] | null;
   status: ItemStatus;
   image_url: string | null;
   image_credit: string | null;
@@ -58,6 +60,7 @@ export const rowToProduct = (r: ProductRow): Product => ({
   ...(r.caution ? { caution: r.caution } : {}),
   price: r.price,
   inStock: r.in_stock,
+  ...(r.sizes?.length ? { sizes: r.sizes } : {}),
   ...(r.image_url
     ? { image: { src: r.image_url, credit: r.image_credit ?? "", ...(r.image_position ? { position: r.image_position } : {}) } }
     : {}),

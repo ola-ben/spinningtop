@@ -64,6 +64,14 @@ export function setQty(id: string, qty: number) {
 
 export const clearCart = () => commit({});
 
+/* Products with sizes are stored per size: "tshirt::M". Other products: just the id. */
+const SEP = "::";
+export const cartKey = (id: string, size?: string) => (size ? `${id}${SEP}${size}` : id);
+export function parseCartKey(key: string): { id: string; size: string } {
+  const i = key.indexOf(SEP);
+  return i < 0 ? { id: key, size: "" } : { id: key.slice(0, i), size: key.slice(i + SEP.length) };
+}
+
 export function useCart() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

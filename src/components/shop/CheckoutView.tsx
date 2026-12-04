@@ -9,7 +9,7 @@ import { useLiveProducts } from "@/lib/live-catalogue";
 import { placeOrder, startPayment } from "@/lib/order-data";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import { BRANCHES } from "@/lib/site";
-import { COURIERS, useDeliveryZones } from "@/lib/delivery";
+import { useDeliveryZones } from "@/lib/delivery";
 import { signInWithGoogle, useHydrated, useUser } from "@/lib/user-store";
 import { GoogleLogo, MailIcon } from "@/components/account/AuthIcons";
 import { cartLines } from "./CartDrawer";
@@ -35,7 +35,7 @@ export default function CheckoutView({ products: initial }: { products: Product[
   const outOfStock = lines.filter((l) => !l.product.inStock);
 
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
-  // Delivery: Holt (fixed price per area, set in Admin → Delivery). Kwik is coming soon.
+  // Delivery: fixed fee per area, set by the team in Admin → Delivery.
   const { zones, loading: zonesLoading } = useDeliveryZones();
   const [zoneId, setZoneId] = useState("");
   const zone = zones.find((z) => z.id === zoneId && z.active) ?? null;
@@ -92,7 +92,7 @@ export default function CheckoutView({ products: initial }: { products: Product[
     setError("");
     setPending(true);
     const res = await placeOrder({
-      items: lines.map((l) => ({ productId: l.product.id, qty: l.qty })),
+      items: lines.map((l) => ({ productId: l.product.id, qty: l.qty, size: l.size })),
       fulfilment,
       outlet,
       deliveryAddress: address,
@@ -174,7 +174,7 @@ export default function CheckoutView({ products: initial }: { products: Product[
                   <span>
                     <span className="block text-sm font-semibold">{f === "pickup" ? "Pick up" : "Delivery"}</span>
                     <span className="block text-xs text-ink/55">
-                      {f === "pickup" ? "Collect from one of our outlets" : "Delivered to your address by our delivery partner"}
+                      {f === "pickup" ? "Collect from one of our outlets" : "Delivered to your address"}
                     </span>
                   </span>
                 </label>
@@ -193,37 +193,6 @@ export default function CheckoutView({ products: initial }: { products: Product[
               </Field>
             ) : (
               <>
-                <p className="mb-2 mt-4 text-sm font-medium">Delivery company</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {COURIERS.map((c) =>
-                    c.comingSoon ? (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setToast(`${c.name} delivery is coming soon. Please choose ${COURIERS[0].name} for now.`)}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-ink/15 p-4 text-left opacity-70 transition-opacity hover:opacity-100"
-                      >
-                        <span>
-                          <span className="block text-sm font-semibold">{c.name}</span>
-                          <span className="block text-xs text-ink/55">Live prices by distance</span>
-                        </span>
-                        <span className="shrink-0 rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-ink/60">Coming soon</span>
-                      </button>
-                    ) : (
-                      <label
-                        key={c.id}
-                        className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink/15 p-4 has-[:checked]:border-brand has-[:checked]:bg-tint"
-                      >
-                        <input type="radio" name="courier" value={c.id} checked readOnly className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
-                        <span>
-                          <span className="block text-sm font-semibold">{c.name}</span>
-                          <span className="block text-xs text-ink/55">{c.note}</span>
-                        </span>
-                      </label>
-                    ),
-                  )}
-                </div>
-
                 <Field label="Delivery area" className="mt-4">
                   <select
                     name="zone"
@@ -268,12 +237,13 @@ export default function CheckoutView({ products: initial }: { products: Product[
         <div className="rounded-2xl bg-paper p-5 shadow-sm lg:sticky lg:top-24">
           <h2 className="font-display text-lg font-semibold">Order summary</h2>
           <ul className="mt-4 flex flex-col gap-3">
-            {lines.map(({ product: p, qty }) => (
-              <li key={p.id} className="flex items-center gap-3">
+            {lines.map(({ key, product: p, qty, size }) => (
+              <li key={key} className="flex items-center gap-3">
                 <ImageSlot image={{ src: p.image?.src ?? null, alt: p.name, shot: p.name }} aspect="aspect-square" sizes="48px" className="!w-12 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{p.name}</p>
                   <p className="text-xs text-ink/50">
+                    {size && <span className="mr-1.5 font-semibold text-ink/70">Size {size} ·</span>}
                     {qty} × {formatNaira(p.price)}
                     {!p.inStock && <span className="ml-1.5 font-semibold text-red-600">Out of stock</span>}
                   </p>
@@ -289,7 +259,7 @@ export default function CheckoutView({ products: initial }: { products: Product[
                 <span className="tabular-nums">{formatNaira(subtotal)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-ink/65">Delivery{zone ? ` · Holt · ${zone.area}` : ""}</span>
+                <span className="text-ink/65">Delivery{zone ? ` · ${zone.area}` : ""}</span>
                 <span className="tabular-nums">{zone ? formatNaira(zone.price) : "Choose area"}</span>
               </div>
             </div>

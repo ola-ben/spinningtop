@@ -15,6 +15,8 @@ export type Product = {
   /** Price in naira. */
   price: number;
   inStock: boolean;
+  /** Sizes to choose from (e.g. S, M, L) — only for products that come in sizes. */
+  sizes?: string[];
   /** Product photo. Temporary Unsplash images until real pack shots are supplied. */
   image?: ProductImage;
 };

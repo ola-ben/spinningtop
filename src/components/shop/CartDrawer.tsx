@@ -3,14 +3,27 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import ImageSlot from "@/components/ImageSlot";
-import { clearCart, setQty, type Cart } from "@/lib/cart-store";
+import { clearCart, parseCartKey, setQty, type Cart } from "@/lib/cart-store";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "./ShopIcons";
 
-type Line = { product: Product; qty: number };
+/** key = cart key (product id, or "id::size" for sized products). */
+export type Line = { key: string; product: Product; qty: number; size: string };
 
 export function cartLines(cart: Cart, products: Product[]): Line[] {
-  return products.filter((p) => cart[p.id] > 0).map((p) => ({ product: p, qty: cart[p.id] }));
+  const lines: Line[] = [];
+  for (const p of products) {
+    for (const [key, qty] of Object.entries(cart)) {
+      if (!(qty > 0)) continue;
+      const { id, size } = parseCartKey(key);
+      if (id !== p.id) continue;
+      // Skip lines that no longer match the product (size removed, or sizes added since).
+      const sized = (p.sizes?.length ?? 0) > 0;
+      if (sized ? !p.sizes!.includes(size) : size !== "") continue;
+      lines.push({ key, product: p, qty, size });
+    }
+  }
+  return lines;
 }
 
 /* Slide-in cart. "Checkout" goes to /checkout (signed-in customers place a
@@ -97,8 +110,8 @@ export default function CartDrawer({
         ) : (
           <>
             <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-5">
-              {lines.map(({ product: p, qty }) => (
-                <li key={p.id} className="flex gap-4 py-4">
+              {lines.map(({ key, product: p, qty, size }) => (
+                <li key={key} className="flex gap-4 py-4">
                   <ImageSlot
                     image={{ src: p.image?.src ?? null, alt: p.name, shot: p.name }}
                     aspect="aspect-square"
@@ -109,11 +122,13 @@ export default function CartDrawer({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold">{p.name}</p>
-                        <p className="text-xs text-ink/55">{p.size}</p>
+                        <p className="text-xs text-ink/55">
+                          {size ? <span className="font-semibold text-ink/75">Size {size}</span> : p.size}
+                        </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => setQty(p.id, 0)}
+                        onClick={() => setQty(key, 0)}
                         tabIndex={tab}
                         aria-label={`Remove ${p.name}`}
                         className="cursor-pointer p-1 text-ink/40 transition-colors hover:text-red-600"
@@ -122,7 +137,7 @@ export default function CartDrawer({
                       </button>
                     </div>
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <Stepper id={p.id} qty={qty} name={p.name} tab={tab} small />
+                      <Stepper id={key} qty={qty} name={p.name} tab={tab} small />
                       <p className="text-sm font-semibold tabular-nums">{formatNaira(p.price * qty)}</p>
                     </div>
                   </div>

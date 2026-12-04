@@ -9,7 +9,7 @@ import { PHONE_DISPLAY, PHONE_E164, whatsappLink } from "@/lib/site";
 import { PhoneIcon } from "./ShopIcons";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import ShopChrome from "./ShopChrome";
-import AddToCart from "./AddToCart";
+import AddToCart, { SizePicker } from "./AddToCart";
 import ProductRail from "./ProductRail";
 import ProductReviews from "./ProductReviews";
 import WishlistButton from "./WishlistButton";
@@ -26,6 +26,9 @@ export default function ProductView({
   related: Product[];
 }) {
   const [query, setQuery] = useState("");
+  // Products with sizes (S, M, L…): the customer picks one before adding to cart.
+  const sized = (p.sizes?.length ?? 0) > 0;
+  const [pickedSize, setPickedSize] = useState("");
   // Feeds My account → Recently viewed.
   useEffect(() => trackViewed(p.id), [p.id]);
 
@@ -94,9 +97,15 @@ export default function ProductView({
                 {p.inStock ? "In stock" : "Out of stock"}
               </p>
 
+              {sized && (
+                <div className="mt-6">
+                  <SizePicker product={p} value={pickedSize} onChange={setPickedSize} />
+                </div>
+              )}
+
               {/* md+: inline buttons. Mobile uses the sticky bottom bar instead. */}
               <div className="mt-8 hidden flex-col gap-3 border-t border-ink/10 pt-6 md:flex">
-                <AddToCart product={p} />
+                <AddToCart product={p} option={sized ? pickedSize : undefined} />
                 <a
                   href={whatsappLink(`Hello Spinning Top, I have a question about the ${p.name} (${p.size}).`)}
                   target="_blank"
@@ -117,7 +126,8 @@ export default function ProductView({
               <Row label="Description">{p.description}</Row>
               <Row label="How to use">{p.usage}</Row>
               {p.caution && <Row label="Safety">{p.caution}</Row>}
-              <Row label="Size">{p.size}</Row>
+              {p.size && <Row label="Size">{p.size}</Row>}
+              {sized && <Row label="Available sizes">{p.sizes!.join(", ")}</Row>}
               <Row label="Category">{p.category}</Row>
             </dl>
           </section>
@@ -140,7 +150,7 @@ export default function ProductView({
             <PhoneIcon className="h-5 w-5" />
           </a>
           <div className="min-w-0 flex-1">
-            <AddToCart product={p} />
+            <AddToCart product={p} option={sized ? pickedSize : undefined} />
           </div>
         </div>
       </main>

@@ -109,6 +109,9 @@ grant update (admin_note) on public.orders to authenticated;   -- team with orde
 -- p_delivery_zone: the delivery area picked at checkout (delivery.sql) — the
 -- fee comes from that table here, not from the browser.
 -- Returns the new order id, e.g. 'ST-1001'.
+-- Sizes (S, M, L…) for products like clothing — see product-sizes.sql.
+alter table public.products add column if not exists sizes text[] not null default '{}';
+
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text);
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text, uuid);
 create or replace function public.place_order(
@@ -137,6 +140,7 @@ declare
   v_courier text := '';
   v_area    text := '';
   v_fee     integer := 0;
+  v_size    text;
 begin
   if uid is null then
     raise exception 'Please sign in to place an order.';
@@ -197,8 +201,19 @@ begin
     if not prod.in_stock then
       raise exception '% is out of stock. Remove it from your cart to continue.', prod.name;
     end if;
+    -- Clothing etc.: if the product has sizes (S, M, L…), one must be chosen and valid.
+    v_size := left(trim(coalesce(line ->> 'size', '')), 20);
+    if coalesce(array_length(prod.sizes, 1), 0) > 0 then
+      if v_size = '' or not (v_size = any (prod.sizes)) then
+        raise exception 'Choose a size for %.', prod.name;
+      end if;
+    else
+      v_size := '';
+    end if;
     insert into public.order_items (order_id, product_id, name, size, image_url, unit_price, qty)
-    values (new_id, prod.id, prod.name, prod.size, prod.image_url, prod.price, q);
+    values (new_id, prod.id,
+            prod.name || case when v_size <> '' then ' — Size ' || v_size else '' end,
+            prod.size, prod.image_url, prod.price, q);
     total := total + prod.price * q;
     n_lines := n_lines + 1;
   end loop;

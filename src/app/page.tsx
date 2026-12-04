@@ -41,7 +41,7 @@ const PILLARS = [
   {
     no: "02",
     title: "Product Shop",
-    desc: "Laundry & hygiene products.",
+    desc: "Cleaning, laundry, hygiene, household & office products, apparel & accessories.",
     href: "/shop",
     image: IMAGES.pillarShop,
   },

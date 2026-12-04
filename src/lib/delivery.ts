@@ -4,17 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { db, supabaseReady } from "./supabase";
 
 /* Delivery areas and prices (supabase/delivery.sql).
-   Holt has no API, so the admin keeps a list of areas + fees on Admin → Delivery.
-   Kwik will be connected through their API later (shown as "coming soon"). */
+   The team keeps a list of areas + delivery fees on Admin → Delivery; the fee is
+   charged per area at checkout. No courier company is shown to customers.
+   ("courier" is an internal database value — always "holt" — kept so the
+   existing Supabase table and orders keep working without an SQL change.) */
 
-export type Courier = "holt" | "kwik";
-
-export const COURIERS: { id: Courier; name: string; note: string; comingSoon?: boolean }[] = [
-  { id: "holt", name: "Holt", note: "Fixed price by area" },
-  { id: "kwik", name: "Kwik", note: "Coming soon", comingSoon: true },
-];
-
-export const courierName = (id: string) => COURIERS.find((c) => c.id === id)?.name ?? id;
+type Courier = "holt";
 
 export type DeliveryZone = { id: string; courier: Courier; area: string; price: number; active: boolean; sortOrder: number };
 

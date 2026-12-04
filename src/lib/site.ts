@@ -127,9 +127,11 @@ export const NAV: { href: string; label: string; section: string }[] = [
   { href: "/services", label: "Services", section: "services" },
   { href: "/shop", label: "Shop", section: "shop" },
   { href: "/academy", label: "Academy", section: "academy" },
-  { href: "/corporate", label: "Corporate", section: "corporate" },
   { href: "/#visit", label: "Visit us", section: "visit" },
 ];
+
+/** "Cleanace Careers" link in the menus and footer (opens in a new tab). */
+export const CAREERS_LINK = { href: "https://cleanace.com.ng/careers/", label: "Cleanace Careers" } as const;
 
 /* Pages that exist as routes but are still being built. */
 export const COMING_SOON = {

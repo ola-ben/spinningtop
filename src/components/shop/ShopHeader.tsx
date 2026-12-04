@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PHONE_DISPLAY, PHONE_E164, QUOTE_LINK, whatsappLink } from "@/lib/site";
+import { CAREERS_LINK, PHONE_DISPLAY, PHONE_E164, QUOTE_LINK, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/SocialIcon";
 import {
   CartIcon,
@@ -211,7 +211,6 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
               { href: "/wishlist", label: "Wishlist" },
               { href: "/services", label: "Care services" },
               { href: "/academy", label: "Training Academy" },
-              { href: "/corporate", label: "Corporate" },
               { href: "/#visit", label: "Visit us" },
             ].map((l) => {
               // Product pages count as "Product shop".
@@ -232,6 +231,17 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
                 </li>
               );
             })}
+            <li>
+              <a
+                href={CAREERS_LINK.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={drawer ? 0 : -1}
+                className="block px-5 py-3 text-ink transition-colors hover:bg-tint hover:text-brand"
+              >
+                {CAREERS_LINK.label} ↗
+              </a>
+            </li>
           </ul>
 
           <p className="eyebrow mt-4 border-t border-ink/10 px-5 pb-2 pt-5">Need help?</p>

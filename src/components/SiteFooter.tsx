@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BRANCHES, QUOTE_LINK, PHONE_DISPLAY, PHONE_E164, SOCIALS, whatsappLink } from "@/lib/site";
+import { BRANCHES, CAREERS_LINK, QUOTE_LINK, PHONE_DISPLAY, PHONE_E164, SOCIALS, whatsappLink } from "@/lib/site";
 import SocialIcon from "@/components/SocialIcon";
 
 type FooterLink = { label: string; href: string; external?: boolean };
@@ -28,6 +28,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Training Academy", href: "/academy" },
       { label: "Corporate", href: "/corporate" },
       { label: "Visit us", href: "/#visit" },
+      { label: CAREERS_LINK.label, href: CAREERS_LINK.href, external: true },
     ],
   },
   {

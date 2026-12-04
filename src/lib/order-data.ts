@@ -32,7 +32,7 @@ export type Order = {
   paymentStatus: "unpaid" | "paid" | "refunded";
   /** Items only. */
   subtotal: number;
-  /** Delivery company ("holt"), area and fee — empty / 0 for pickup. */
+  /** Delivery area and fee — empty / 0 for pickup (deliveryCourier is internal, not shown). */
   deliveryCourier: string;
   deliveryArea: string;
   deliveryFee: number;
@@ -135,7 +135,8 @@ export async function listOrders(): Promise<Order[]> {
 }
 
 export type NewOrder = {
-  items: { productId: string; qty: number }[];
+  /** size: only for products that come in sizes (S, M, L…). */
+  items: { productId: string; qty: number; size?: string }[];
   fulfilment: "pickup" | "delivery";
   outlet: string;
   deliveryAddress: string;
@@ -150,7 +151,7 @@ export type NewOrder = {
 export async function placeOrder(o: NewOrder): Promise<{ id?: string; error?: string }> {
   if (!supabaseReady()) return { error: "Ordering isn't available right now." };
   const { data, error } = await db().rpc("place_order", {
-    p_items: o.items.map((i) => ({ product_id: i.productId, qty: i.qty })),
+    p_items: o.items.map((i) => ({ product_id: i.productId, qty: i.qty, ...(i.size ? { size: i.size } : {}) })),
     p_fulfilment: o.fulfilment,
     p_outlet: o.outlet,
     p_delivery_address: o.deliveryAddress,
