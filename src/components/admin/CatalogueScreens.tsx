@@ -9,6 +9,7 @@ import { getProduct, getService } from "@/lib/admin-catalogue";
 import { useAdminSession } from "@/lib/admin-auth";
 import type { AdminProduct, AdminService } from "@/lib/catalogue-rows";
 import { formatNaira } from "@/lib/shop-data";
+import { downloadCsv, today } from "@/lib/csv";
 import { DeleteButton, ProductForm, ServiceForm, ServiceVisibleSwitch, StockSwitch, useAdminProducts, useAdminServices } from "./CatalogueForms";
 import { Badge, Card, PageHeader, SearchInput, Select, SettingRow, Toolbar, btn, table } from "./ui";
 
@@ -52,6 +53,32 @@ export function ProductsScreen() {
         description={loading ? "Loading…" : `${products.length} products in the catalogue${drafts ? ` · ${drafts} draft` : ""}`}
         actions={
           <>
+            <button
+              type="button"
+              disabled={!shown.length}
+              onClick={() =>
+                downloadCsv(
+                  `spinning-top-products-${today()}`,
+                  ["Name", "Category", "Size / pack", "Sizes", "Price (NGN)", "In stock", "Status", "Description", "How to use", "Safety", "Web address"],
+                  shown.map((p) => [
+                    p.name,
+                    p.category,
+                    p.size,
+                    (p.sizes ?? []).join(" "),
+                    p.price,
+                    p.inStock ? "Yes" : "No",
+                    p.status === "draft" ? "Draft" : "Live",
+                    p.description,
+                    p.usage,
+                    p.caution ?? "",
+                    `/shop/${p.id}`,
+                  ]),
+                )
+              }
+              className={`${btn.secondary} disabled:opacity-50`}
+            >
+              Export CSV
+            </button>
             {can("products.edit") && (
               <Link href="/admin/products/new/" className={btn.primary}>
                 + Add product

@@ -25,18 +25,18 @@ export const IMAGES = {
     shot: "The Oluyole outlet: machines, counter or staff at work",
   },
   pillarServices: {
-    src: "/images/illustrations/care-services.svg",
-    alt: "Illustration of a washing machine, a freshly cleaned shirt on a hanger, and a thread spool with a needle",
+    src: "/images/services/staff-wet-dry-cleaning.jpg",
+    alt: "A Spinning Top dry cleaning technician in a blue uniform hanging a freshly cleaned suit on a rail of shirts and native wear",
     shot: "Freshly finished garments on a rail",
   },
   pillarShop: {
-    src: "/images/illustrations/product-shop.svg",
-    alt: "Illustration of a shopping bag, a detergent jug and a shelf of laundry and hygiene products",
+    src: "/images/photos/product-shop-staff.jpg",
+    alt: "A smiling Spinning Top shop assistant in a blue polo presenting detergent, powder, fabric softener and stain remover at the shop counter",
     shot: "Laundry & hygiene products on a shelf, labels readable",
   },
   pillarAcademy: {
-    src: "/images/illustrations/training-academy.svg",
-    alt: "Illustration of a trainer teaching shirt care and stain removal at a whiteboard while two learners practise pressing and take notes",
+    src: "/images/photos/training-academy-class.jpg",
+    alt: "A Spinning Top Academy instructor in a blue polo demonstrating shirt pressing to three trainees taking notes",
     shot: "Trainer demonstrating a technique to learners",
   },
   services: {

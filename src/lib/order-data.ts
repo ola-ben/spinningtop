@@ -127,6 +127,14 @@ const friendly = (message: string) =>
     : message;
 
 /** Orders the signed-in person can see: their own (customers) or all (admins), newest first. */
+/** One order (team or its owner — Supabase rules decide), e.g. for printing a receipt. */
+export async function getOrder(id: string): Promise<Order | null> {
+  if (!supabaseReady()) return null;
+  const { data, error } = await db().from("orders").select(SELECT).eq("id", id).maybeSingle();
+  if (error) throw new Error(friendly(error.message));
+  return data ? toOrder(data as Row) : null;
+}
+
 export async function listOrders(): Promise<Order[]> {
   if (!supabaseReady()) return [];
   const { data, error } = await db().from("orders").select(SELECT).order("created_at", { ascending: false }).limit(500);

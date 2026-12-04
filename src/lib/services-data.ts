@@ -27,7 +27,7 @@ export const SERVICES: Service[] = [
     summary: "Everyday and household washable items, cleaned and neatly finished.",
     includes: ["Sorting", "Washing", "Finishing & ironing", "Folding & packaging"],
     note: "Wash-and-fold and wash-and-iron options are quoted according to availability.",
-    image: { src: "/images/photos/folded-laundry.jpg", credit: "Dan LeFebvre" },
+    image: { src: "/images/services/staff-laundry.jpg", credit: "" },
   },
   {
     id: "cleaning",
@@ -37,7 +37,7 @@ export const SERVICES: Service[] = [
     summary: "Professional care for suitable garments, textiles and delicate items.",
     includes: ["Label & fabric assessment", "Wet or dry cleaning programme", "Careful finishing", "Final quality check"],
     note: "Not every fabric or stain suits every process — we explain any limitations before work begins.",
-    image: { src: "/images/photos/garments-rail.jpg", credit: "Parker Burchfield" },
+    image: { src: "/images/services/staff-wet-dry-cleaning.jpg", credit: "" },
   },
   {
     id: "tailor",
@@ -47,7 +47,7 @@ export const SERVICES: Service[] = [
     summary: "Repairs and fit adjustments that give your favourite items more life.",
     includes: ["Hemming", "Fit adjustments", "Repairs", "Button & zip replacement"],
     note: "We confirm the item's condition, measurements, scope and completion date before work.",
-    image: { src: "/images/photos/tailor-at-work.jpg", credit: "Ali Mkumbwa" },
+    image: { src: "/images/services/staff-tailoring.jpg", credit: "" },
   },
   {
     id: "shoe",
@@ -57,7 +57,7 @@ export const SERVICES: Service[] = [
     summary: "Care, selected repairs and restoration for appropriate footwear.",
     includes: ["Cleaning", "Sole repairs", "Stitching", "Restoration"],
     note: "Availability depends on the material and condition of each pair; you'll get an agreed quote first.",
-    image: { src: "/images/services/shoe-repair.jpg", credit: "Zheng Yijun" },
+    image: { src: "/images/services/staff-shoe-repair.jpg", credit: "" },
   },
   {
     id: "upholstery",
@@ -67,7 +67,7 @@ export const SERVICES: Service[] = [
     summary: "Cleaning for selected sofas, chairs, rugs and other suitable furnishings.",
     includes: ["Inspection & fabric identification", "Suitability test", "Cleaning", "Drying checks"],
     note: "We test suitability first and don't promise every stain will come out.",
-    image: { src: "/images/services/upholstery.jpg", credit: "Giorgio Trovato" },
+    image: { src: "/images/services/staff-upholstery.jpg", credit: "" },
   },
   {
     id: "janitorial",
@@ -77,7 +77,7 @@ export const SERVICES: Service[] = [
     summary: "Routine and one-off cleaning for offices, shops, schools and residential spaces.",
     includes: ["Site walkthrough", "Agreed cleaning schedule", "Floors, surfaces & washrooms", "Supervised quality checks"],
     note: "Scope, frequency and price are agreed after a site visit; cleaning products and equipment are confirmed in the quote.",
-    image: { src: "/images/photos/detergent-bubbles.jpg", credit: "Julia Ly" },
+    image: { src: "/images/services/staff-janitorial.jpg", credit: "" },
   },
   {
     id: "pest",
@@ -87,7 +87,7 @@ export const SERVICES: Service[] = [
     summary: "Assessment-led pest management for homes and commercial premises.",
     includes: ["Site inspection", "Preparation advice", "Treatment", "Follow-up visit"],
     note: "Carried out by qualified personnel following safety procedures. Results vary by site — we don't guarantee eradication.",
-    image: { src: "/images/services/pest-control.jpg", credit: "MESTO Sprayers" },
+    image: { src: "/images/services/staff-pest-control.jpg", credit: "" },
   },
 ];
 

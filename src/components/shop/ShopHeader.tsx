@@ -232,15 +232,14 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
               );
             })}
             <li>
-              <a
+              <Link
                 href={CAREERS_LINK.href}
-                target="_blank"
-                rel="noopener noreferrer"
                 tabIndex={drawer ? 0 : -1}
+                onClick={() => setDrawer(false)}
                 className="block px-5 py-3 text-ink transition-colors hover:bg-tint hover:text-brand"
               >
-                {CAREERS_LINK.label} ↗
-              </a>
+                {CAREERS_LINK.label}
+              </Link>
             </li>
           </ul>
 

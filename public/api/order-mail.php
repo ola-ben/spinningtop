@@ -33,6 +33,60 @@ $name = trim(explode(' ', trim($o['customer_name'] ?? ''))[0] ?? '');
 $hello = $name !== '' ? 'Hi ' . $h($name) . ',' : 'Hello,';
 $id = $h($o['id']);
 
+// ── Careers: CV sent from /careers (supabase/careers-emails.sql) ───────────
+if (($o['type'] ?? '') === 'application') {
+  $dept = trim($o['department'] ?? '');
+  push_notify_team($config, 'New job application',
+    trim(($o['customer_name'] ?? '') . ($dept !== '' ? ' · ' . $dept : '')),
+    $site . '/admin/careers/', 'application-' . $o['id']);
+
+  $aRow = function ($k, $v) {
+    return '<tr><td style="padding:6px 12px 6px 0;font-size:14px;color:#777;white-space:nowrap;vertical-align:top;">' . $k .
+      '</td><td style="padding:6px 0;font-size:14px;color:#111;">' . $v . '</td></tr>';
+  };
+
+  // 1) Alert to the business.
+  if (!empty($config['admin_email'])) {
+    $digits = preg_replace('/\D/', '', $o['phone'] ?? '');
+    if (strpos($digits, '0') === 0) $digits = '234' . substr($digits, 1);
+    $details = '<table cellpadding="0" cellspacing="0" style="margin:0 0 20px;width:100%;">' .
+      $aRow('Name', $h($o['customer_name'] ?? '')) .
+      $aRow('Phone', $h($o['phone'] ?? '')) .
+      $aRow('Email', '<a href="mailto:' . $h($to) . '" style="color:#0000FE;">' . $h($to) . '</a>') .
+      $aRow('Department', $h($dept !== '' ? $dept : '—')) .
+      $aRow('Experience', $h(trim($o['experience'] ?? '') !== '' ? $o['experience'] : '—')) .
+      (trim($o['address'] ?? '') !== '' ? $aRow('Home address', nl2br($h($o['address']))) : '') .
+      $aRow('CV', !empty($o['has_cv']) ? 'Attached — download it in Admin → Careers' : 'Not uploaded') . '</table>';
+    $buttons = [[$site . '/admin/careers/', 'Open in admin & download CV', '#111']];
+    if ($digits !== '') $buttons[] = ['https://wa.me/' . $digits, 'WhatsApp applicant', '#25D366'];
+    $subject = 'New job application: ' . ($o['customer_name'] ?? '') . ($dept !== '' ? " ($dept)" : '');
+    $aHtml = mail_shell($site, 'New job application', 'Sent from the Careers page on the website.', $details, $buttons, false);
+    $aText = "New job application\nName: {$o['customer_name']}\nPhone: {$o['phone']}\nEmail: $to\nDepartment: $dept\n" .
+      'Experience: ' . ($o['experience'] ?? '') . "\n\nOpen in admin & download the CV: $site/admin/careers/";
+    foreach (array_filter(array_map('trim', explode(',', $config['admin_email']))) as $admin) {
+      if (!filter_var($admin, FILTER_VALIDATE_EMAIL)) continue;
+      try { smtp_send($config, $admin, $subject, $aHtml, $aText); }
+      catch (Exception $e) { error_log('order-mail application admin: ' . $e->getMessage()); }
+    }
+  }
+
+  // 2) Confirmation to the applicant.
+  $intro = "Thank you for your interest in working with Spinning Top. We've received your application" .
+    ($dept !== '' ? ' for <b>' . $h($dept) . '</b>' : '') . ' and our team will review your details and CV. ' .
+    "If your experience matches an opening, we'll contact you by phone or email.";
+  $cHtml = mail_shell($site, "We've received your application", 'Spinning Top Careers',
+    '<p style="margin:0 0 12px;font-size:15px;color:#333;">' . $hello . '</p>' .
+    '<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#333;">' . $intro . '</p>',
+    [[$site . '/', 'Visit our website', '#111']], true);
+  try {
+    smtp_send($config, $to, "We've received your application", $cHtml, html_entity_decode(strip_tags($intro)) . "\n\nSpinning Top");
+  } catch (Exception $e) {
+    error_log('order-mail application: ' . $e->getMessage());
+    done(502, 'Send failed');
+  }
+  done(200, 'Sent');
+}
+
 // ── Service bookings (Phase E) ─────────────────────────────────────────────
 if (($o['type'] ?? '') === 'booking') {
   // Push to the team's devices first, so it goes out even if an email fails.

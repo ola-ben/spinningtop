@@ -110,9 +110,13 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
-            <a href={CAREERS_LINK.href} target="_blank" rel="noopener noreferrer" className="py-1 text-ink/70 transition-colors hover:text-brand">
-              {CAREERS_LINK.label} ↗
-            </a>
+            <Link
+              href={CAREERS_LINK.href}
+              aria-current={pathname.startsWith(CAREERS_LINK.href) ? "page" : undefined}
+              className={`relative py-1 transition-colors hover:text-brand ${pathname.startsWith(CAREERS_LINK.href) ? "text-brand" : "text-ink/70"}`}
+            >
+              {CAREERS_LINK.label}
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -182,10 +186,8 @@ export default function SiteHeader() {
               </Link>
             );
           })}
-          <a
+          <Link
             href={CAREERS_LINK.href}
-            target="_blank"
-            rel="noopener noreferrer"
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
             style={{ transitionDelay: open ? `${120 + NAV.length * 50}ms` : "0ms" }}
@@ -193,8 +195,8 @@ export default function SiteHeader() {
               open ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0"
             }`}
           >
-            {CAREERS_LINK.label} ↗
-          </a>
+            {CAREERS_LINK.label}
+          </Link>
         </nav>
 
         <div className="flex flex-col gap-3 border-t border-paper/20 pt-6">

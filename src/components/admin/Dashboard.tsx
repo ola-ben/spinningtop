@@ -114,8 +114,13 @@ export default function Dashboard({ initialProducts, initialShopOn }: { initialP
             <AdminIcon name="calendar" className="h-4 w-4" />
             Last 7 days
           </span>
+          {can("orders.update") && (
+            <Link href="/admin/pos" className={btn.primary}>
+              + Record offline sale
+            </Link>
+          )}
           {can("products.edit") && (
-            <Link href="/admin/products/new" className={btn.primary}>
+            <Link href="/admin/products/new" className={btn.secondary}>
               + Add product
             </Link>
           )}

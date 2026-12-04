@@ -123,6 +123,9 @@ export function Badge({ tone = "grey", children }: { tone?: BadgeTone; children:
 
 /** Status → badge colour, shared by orders, courses, team. */
 export const STATUS_TONE: Record<string, BadgeTone> = {
+  Shortlisted: "green",
+  "Not suitable": "grey",
+  Reviewed: "blue",
   Received: "violet",
   New: "violet",
   Contacted: "blue",

@@ -194,6 +194,11 @@ export default function OrdersBoard() {
                           />
                         )}
                         {o.id}
+                        {o.channel !== "Website" && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                            {o.channel}
+                          </span>
+                        )}
                       </span>
                     </td>
                     <td className={table.td}>
@@ -550,7 +555,15 @@ function OrderDetails({
         )}
       </div>
 
-      <div className="flex gap-2 border-t border-ink/10 px-5 py-4">
+      <div className="flex gap-2 border-t border-ink/10 px-5 pt-4">
+        <a href={`/print/order/?id=${encodeURIComponent(o.id)}&doc=receipt&paper=a4`} target="_blank" rel="noopener" className={`${btn.secondary} flex-1`}>
+          Receipt (PDF)
+        </a>
+        <a href={`/print/order/?id=${encodeURIComponent(o.id)}&doc=invoice&paper=a4`} target="_blank" rel="noopener" className={`${btn.secondary} flex-1`}>
+          Invoice (PDF)
+        </a>
+      </div>
+      <div className="flex gap-2 px-5 py-4">
         <a
           href={`https://wa.me/${toWhatsApp(o.phone)}?text=${encodeURIComponent(`Hello ${o.customerName.split(" ")[0] || ""}, this is Spinning Top about your order ${o.id}.`)}`}
           target="_blank"

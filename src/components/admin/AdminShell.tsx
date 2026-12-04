@@ -23,8 +23,11 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Store",
     items: [
+      { href: "/admin/pos", label: "Point of sale", icon: "wallet" },
+      { href: "/admin/price-list", label: "Price list", icon: "box" },
       { href: "/admin/products", label: "Products", icon: "products" },
       { href: "/admin/orders", label: "Orders", icon: "orders" },
+      { href: "/admin/reports", label: "Reports", icon: "reports" },
       { href: "/admin/delivery", label: "Delivery", icon: "delivery" },
       { href: "/admin/customers", label: "Customers", icon: "customers" },
       { href: "/admin/reviews", label: "Reviews", icon: "reviews" },
@@ -35,6 +38,7 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/services", label: "Services", icon: "services" },
       { href: "/admin/academy", label: "Academy", icon: "academy" },
+      { href: "/admin/careers", label: "Careers", icon: "customers" },
     ],
   },
   {

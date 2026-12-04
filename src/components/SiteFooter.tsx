@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRANCHES, CAREERS_LINK, QUOTE_LINK, PHONE_DISPLAY, PHONE_E164, SOCIALS, whatsappLink } from "@/lib/site";
 import SocialIcon from "@/components/SocialIcon";
+import { AccreditationFooter } from "@/components/Accreditations";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -28,7 +29,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Training Academy", href: "/academy" },
       { label: "Corporate", href: "/corporate" },
       { label: "Visit us", href: "/#visit" },
-      { label: CAREERS_LINK.label, href: CAREERS_LINK.href, external: true },
+      { label: CAREERS_LINK.label, href: CAREERS_LINK.href },
     ],
   },
   {
@@ -107,6 +108,9 @@ export default function SiteFooter() {
             ))}
           </nav>
         </div>
+
+        {/* Certified by / Member of */}
+        <AccreditationFooter />
 
         {/* Bottom bar: copyright + socials.
             Extra space (bottom on mobile, right from sm) so the floating
