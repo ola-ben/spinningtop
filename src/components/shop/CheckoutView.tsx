@@ -16,6 +16,9 @@ import { GoogleLogo, MailIcon } from "@/components/account/AuthIcons";
 import { cartLines } from "./CartDrawer";
 import ShopChrome from "./ShopChrome";
 import Busy from "@/components/Busy";
+import CouponField, { type AppliedCoupon } from "@/components/CouponField";
+import { checkCoupon } from "@/lib/coupons";
+import { useStoreSettings } from "@/lib/store-settings";
 
 const input =
   "w-full rounded-xl border border-ink/15 bg-paper px-3.5 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink/40 focus:border-brand focus:ring-2 focus:ring-brand/15";
@@ -45,7 +48,30 @@ export default function CheckoutView({ products: initial }: { products: Product[
   const zone = areas.find((z) => z.id === zoneId) ?? null;
   const zoneFee = zone ? (feeFor(zone, outlet) ?? 0) : 0;
   const deliveryFee = fulfilment === "delivery" && zone ? zoneFee : 0;
-  const total = subtotal + deliveryFee;
+  // Coupon (Admin → Coupons): comes off the products only, never the delivery fee.
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponNote, setCouponNote] = useState("");
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal - discount + deliveryFee;
+  // Cart changed → work the coupon out again (or drop it if it no longer applies).
+  const couponCode = coupon?.code ?? "";
+  useEffect(() => {
+    if (!couponCode) return;
+    let live = true;
+    void checkCoupon(couponCode, "shop", { amount: subtotal }).then((r) => {
+      if (!live) return;
+      if (r.ok) setCoupon(r);
+      else {
+        setCoupon(null);
+        setCouponNote(`Coupon removed: ${r.message}`);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [couponCode, subtotal]);
+  // Admin → Settings → Online payment. Off: pay at pickup / on delivery (the database decides too).
+  const { onlinePayment } = useStoreSettings();
   const [toast, setToast] = useState("");
   useEffect(() => {
     if (!toast) return;
@@ -104,12 +130,19 @@ export default function CheckoutView({ products: initial }: { products: Product[
       phone,
       name,
       note: String(d.get("note") ?? "").trim(),
+      coupon: coupon?.code,
     });
     if (res.error || !res.id) {
       setPending(false);
       return setError(res.error ?? "Could not place the order. Please try again.");
     }
     placedId.current = res.id;
+    if (!onlinePayment) {
+      // No Paystack: the order is saved; the customer pays at pickup / on delivery.
+      clearCart();
+      router.push(`/account/orders/?placed=${encodeURIComponent(res.id)}`);
+      return;
+    }
     // Cover first, then empty the cart underneath it (so the "empty cart" never shows).
     setPaying(true);
     clearCart();
@@ -138,6 +171,17 @@ export default function CheckoutView({ products: initial }: { products: Product[
         <p className="mt-1 text-sm text-ink/60">Add products to your cart, then come back to check out.</p>
         <Link href="/shop" className="mt-5 inline-flex rounded-full bg-brand px-6 py-3 text-sm font-bold text-paper hover:bg-brand-deep">
           Go to the shop
+        </Link>
+      </Card>
+    );
+  } else if (user?.staff) {
+    // Team members don't buy through the customer checkout.
+    body = (
+      <Card>
+        <p className="font-display text-lg font-semibold">You&rsquo;re signed in as staff</p>
+        <p className="mt-1 text-sm text-ink/60">Checkout is for customers. To sell to a walk-in customer, use Point of sale in the admin.</p>
+        <Link href="/admin/pos" className="mt-5 inline-flex rounded-full bg-brand px-6 py-3 text-sm font-bold text-paper hover:bg-brand-deep">
+          Open Point of sale
         </Link>
       </Card>
     );
@@ -261,16 +305,35 @@ export default function CheckoutView({ products: initial }: { products: Product[
               </li>
             ))}
           </ul>
-          {fulfilment === "delivery" && (
+          <div className="mt-4 border-t border-ink/10 pt-4">
+            <CouponField
+              applied={coupon}
+              onApply={(c) => {
+                setCoupon(c);
+                setCouponNote("");
+              }}
+              check={(code) => checkCoupon(code, "shop", { amount: subtotal })}
+            />
+            {couponNote && <p className="mt-1.5 text-xs text-ink/55">{couponNote}</p>}
+          </div>
+          {(fulfilment === "delivery" || discount > 0) && (
             <div className="mt-4 flex flex-col gap-1.5 border-t border-ink/10 pt-4 text-sm">
               <div className="flex justify-between gap-3">
                 <span className="text-ink/65">Subtotal</span>
                 <span className="tabular-nums">{formatNaira(subtotal)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between gap-3 text-emerald-700">
+                  <span>Coupon {coupon?.code}</span>
+                  <span className="tabular-nums">−{formatNaira(discount)}</span>
+                </div>
+              )}
+              {fulfilment === "delivery" && (
               <div className="flex justify-between gap-3">
                 <span className="text-ink/65">Delivery{zone ? ` · ${zone.area} (from ${outlet})` : ""}</span>
                 <span className="tabular-nums">{zone ? formatNaira(zoneFee) : "Choose area"}</span>
               </div>
+              )}
             </div>
           )}
           <div className="mt-4 flex items-baseline justify-between border-t border-ink/10 pt-4">
@@ -279,8 +342,17 @@ export default function CheckoutView({ products: initial }: { products: Product[
           </div>
 
           <div className="mt-4 rounded-xl bg-tint px-3.5 py-3 text-xs leading-relaxed text-ink/70">
-            <strong className="font-semibold text-ink">Payment:</strong> you&rsquo;ll pay securely with Paystack (card, bank transfer or USSD) on the next
-            step. Unpaid orders are cancelled after 1 hour.
+            {onlinePayment ? (
+              <>
+                <strong className="font-semibold text-ink">Payment:</strong> you&rsquo;ll pay securely with Paystack (card, bank transfer or USSD) on the
+                next step. Unpaid orders are cancelled after 1 hour.
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold text-ink">Payment:</strong> pay {fulfilment === "delivery" ? "on delivery" : "when you pick up"} by cash,
+                transfer or card. We&rsquo;ll confirm your order by phone or WhatsApp.
+              </>
+            )}
           </div>
 
           {error && (
@@ -294,7 +366,7 @@ export default function CheckoutView({ products: initial }: { products: Product[
             disabled={pending || outOfStock.length > 0}
             className="mt-4 w-full cursor-pointer rounded-full bg-brand py-3.5 text-sm font-bold text-paper shadow-md shadow-brand/15 transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {paying ? <Busy text="Opening secure payment" /> : pending ? <Busy text="Placing order" /> : `Place order & pay · ${formatNaira(total)}`}
+            {paying ? <Busy text="Opening secure payment" /> : pending ? <Busy text="Placing order" /> : onlinePayment ? `Place order & pay · ${formatNaira(total)}` : `Place order · ${formatNaira(total)}`}
           </button>
           <Link href="/shop" className="mt-3 block text-center text-xs font-semibold text-ink/50 hover:text-brand">
             ← Keep shopping

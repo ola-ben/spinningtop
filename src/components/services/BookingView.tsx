@@ -20,6 +20,8 @@ import { BRANCHES, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/SocialIcon";
 import { serviceScope } from "./ServiceCard";
 import Busy from "@/components/Busy";
+import CouponField, { type AppliedCoupon } from "@/components/CouponField";
+import { checkCoupon } from "@/lib/coupons";
 
 const NOTES_MAX = 2000;
 
@@ -39,7 +41,9 @@ export default function BookingView({ services: initialServices, products: initi
   const { products } = useLiveProducts(initialProducts);
   const [query, setQuery] = useState("");
   const selected = useBookingSelection();
-  const user = useUser();
+  // Team members don't get their own details filled in (they book for customers).
+  const signedIn = useUser();
+  const user = signedIn?.staff ? null : signedIn;
   const ready = useHydrated();
 
   const [logistics, setLogistics] = useState<Logistics | "">("");
@@ -51,6 +55,9 @@ export default function BookingView({ services: initialServices, products: initi
   const [pending, setPending] = useState(false);
   const [doneId, setDoneId] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Coupon (Admin → Coupons): saved on the booking; staff take it off the quote.
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   // "Request a quote" links open /book/?new=1 → start with no services ticked,
   // then tidy the address bar. (Service pages link without it, so their service stays ticked.)
@@ -146,10 +153,12 @@ export default function BookingView({ services: initialServices, products: initi
       outlet,
       notes: notes.trim(),
       photos: photos.map((p) => p.file),
+      coupon: coupon?.code,
     });
     setPending(false);
     if (res.error || !res.id) return setError(res.error ?? "Could not send your request. Please try again.");
     clearBooking();
+    setCoupon(null);
     setDoneId(res.id);
     window.scrollTo({ top: 0 });
   }
@@ -184,7 +193,7 @@ export default function BookingView({ services: initialServices, products: initi
     body = <div className="h-[50vh]" aria-busy="true" />;
   } else {
     body = (
-      <form key={user?.id ?? "guest"} onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form ref={formRef} key={user?.id ?? "guest"} onSubmit={onSubmit} className="flex flex-col gap-4">
         <Card>
           <h2 className="font-display text-lg font-semibold">Your details</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -334,6 +343,18 @@ export default function BookingView({ services: initialServices, products: initi
             onChange={(e) => setNotes(e.target.value.slice(0, NOTES_MAX))}
             className={`${inputCls} mt-3 resize-y !pl-3.5`}
             placeholder="Any special requests, questions, or comments?"
+          />
+        </Card>
+
+        <Card>
+          <CouponField
+            applied={coupon}
+            onApply={setCoupon}
+            note="We'll take this off your quote."
+            check={(code) => {
+              const d = formRef.current ? new FormData(formRef.current) : null;
+              return checkCoupon(code, "booking", { email: String(d?.get("email") ?? ""), phone: String(d?.get("phone") ?? "") });
+            }}
           />
         </Card>
 

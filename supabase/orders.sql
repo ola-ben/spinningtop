@@ -113,11 +113,11 @@ grant update (admin_note) on public.orders to authenticated;   -- team with orde
 alter table public.products add column if not exists sizes text[] not null default '{}';
 
 -- Delivery fees per outlet (delivery-outlets.sql) — place_order reads this column.
-do $ begin
+do $$ begin
   if to_regclass('public.delivery_zones') is not null then
     alter table public.delivery_zones add column if not exists outlet_prices jsonb not null default '{}';
   end if;
-end $;
+end $$;
 
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text);
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text, uuid);

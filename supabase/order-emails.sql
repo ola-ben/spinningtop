@@ -40,11 +40,15 @@ begin
     'outlet', o.outlet,
     'delivery_address', o.delivery_address,
     'payment_status', o.payment_status,
+    'payment_method', o.payment_method,
     'payment_reference', o.payment_reference,
     'subtotal', o.subtotal,
     'delivery_courier', o.delivery_courier,
     'delivery_area', o.delivery_area,
     'delivery_fee', o.delivery_fee,
+    -- Coupon (coupons.sql); read this way so it also works before that file is run.
+    'coupon_code', coalesce(to_jsonb(o) ->> 'coupon_code', ''),
+    'discount', coalesce((to_jsonb(o) ->> 'discount')::integer, 0),
     'note', coalesce((select h.note from order_status_history h
                       where h.order_id = o.id order by h.created_at desc, h.id desc limit 1), ''),
     'items', coalesce((select jsonb_agg(jsonb_build_object(

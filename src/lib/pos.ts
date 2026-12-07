@@ -27,9 +27,12 @@ export async function recordPosSale(s: {
   customerName: string;
   phone: string;
   note: string;
+  /** Coupon code (optional), checked and applied by the database. */
+  coupon?: string;
 }): Promise<{ id?: string; error?: string }> {
   if (!supabaseReady()) return { error: "Not connected." };
-  const { data, error } = await db().rpc("admin_pos_sale", {
+  const coupon = (s.coupon ?? "").trim();
+  const { data, error } = await db().rpc(coupon ? "admin_pos_sale_coupon" : "admin_pos_sale", {
     p_items: s.lines.map((l) =>
       "serviceId" in l
         ? { service_id: l.serviceId, qty: l.qty }
@@ -42,10 +45,13 @@ export async function recordPosSale(s: {
     p_customer_name: s.customerName,
     p_phone: s.phone,
     p_note: s.note,
+    ...(coupon ? { p_coupon: coupon } : {}),
   });
   if (error)
     return {
-      error: /admin_pos_sale|schema cache|does not exist/i.test(error.message)
+      error: /admin_pos_sale_coupon/i.test(error.message)
+        ? "Coupons aren't set up yet — run supabase/coupons.sql in Supabase."
+        : /admin_pos_sale|schema cache|does not exist/i.test(error.message)
         ? "The till isn't set up yet — run supabase/pos.sql in Supabase."
         : error.message,
     };

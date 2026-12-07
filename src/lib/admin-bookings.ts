@@ -25,6 +25,9 @@ export type Booking = {
   photos: string[];
   status: BookingStatus;
   adminNote: string;
+  /** Coupon given on the booking form (coupons.sql) — staff honour it when pricing. */
+  couponCode: string;
+  couponLabel: string;
   createdAt: string;
   /** First opened in admin (supabase/opened.sql); null = not opened yet. */
   openedAt: string | null;
@@ -45,6 +48,8 @@ type Row = {
   photos: string[];
   status: BookingStatus;
   admin_note: string;
+  coupon_code?: string;
+  coupon_label?: string;
   created_at: string;
   opened_at?: string | null;
   opened_by?: string;
@@ -79,6 +84,8 @@ async function listBookings(): Promise<Booking[]> {
     photos: r.photos ?? [],
     status: r.status,
     adminNote: r.admin_note,
+    couponCode: r.coupon_code ?? "",
+    couponLabel: r.coupon_label ?? "",
     createdAt: r.created_at,
     openedAt: r.opened_at ?? null,
     openedBy: r.opened_by ?? "",

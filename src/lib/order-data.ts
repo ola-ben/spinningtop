@@ -36,7 +36,10 @@ export type Order = {
   deliveryCourier: string;
   deliveryArea: string;
   deliveryFee: number;
-  /** Items + delivery: what the customer pays. */
+  /** Coupon (coupons.sql): code and naira taken off the items. Never on delivery. */
+  couponCode: string;
+  discount: number;
+  /** Items − coupon + delivery: what the customer pays. */
   total: number;
   /** "paystack" for online orders (older orders: "pay_on_collection"). */
   paymentMethod: string;
@@ -69,6 +72,8 @@ type Row = {
   delivery_courier?: string;
   delivery_area?: string;
   delivery_fee?: number;
+  coupon_code?: string;
+  discount?: number;
   payment_method?: string;
   payment_reference?: string;
   paid_at?: string | null;
@@ -99,7 +104,9 @@ const toOrder = (r: Row): Order => ({
   deliveryCourier: r.delivery_courier ?? "",
   deliveryArea: r.delivery_area ?? "",
   deliveryFee: r.delivery_fee ?? 0,
-  total: r.subtotal + (r.delivery_fee ?? 0),
+  couponCode: r.coupon_code ?? "",
+  discount: r.discount ?? 0,
+  total: r.subtotal - (r.discount ?? 0) + (r.delivery_fee ?? 0),
   paymentMethod: r.payment_method ?? "",
   paymentReference: r.payment_reference ?? "",
   paidAt: r.paid_at ?? null,
@@ -122,7 +129,9 @@ const toOrder = (r: Row): Order => ({
 });
 
 const friendly = (message: string) =>
-  /place_order|admin_set_order_status|cancel_my_order|does not exist/i.test(message) && /function/i.test(message)
+  /place_order_coupon/i.test(message)
+    ? "Coupons aren't set up yet — please try without the coupon."
+    : /place_order|admin_set_order_status|cancel_my_order|does not exist/i.test(message) && /function/i.test(message)
     ? "Orders aren't set up yet — run supabase/orders.sql in Supabase."
     : message;
 
@@ -153,12 +162,15 @@ export type NewOrder = {
   phone: string;
   name: string;
   note: string;
+  /** Coupon code typed at checkout (optional). */
+  coupon?: string;
 };
 
 /** Places the order. Returns { id } or { error }. */
 export async function placeOrder(o: NewOrder): Promise<{ id?: string; error?: string }> {
   if (!supabaseReady()) return { error: "Ordering isn't available right now." };
-  const { data, error } = await db().rpc("place_order", {
+  const coupon = (o.coupon ?? "").trim();
+  const { data, error } = await db().rpc(coupon ? "place_order_coupon" : "place_order", {
     p_items: o.items.map((i) => ({ product_id: i.productId, qty: i.qty, ...(i.size ? { size: i.size } : {}) })),
     p_fulfilment: o.fulfilment,
     p_outlet: o.outlet,
@@ -167,6 +179,7 @@ export async function placeOrder(o: NewOrder): Promise<{ id?: string; error?: st
     p_customer_name: o.name,
     p_customer_note: o.note,
     p_delivery_zone: o.fulfilment === "delivery" ? o.deliveryZoneId : null,
+    ...(coupon ? { p_coupon: coupon } : {}),
   });
   if (error) return { error: friendly(error.message) };
   return { id: data as string };

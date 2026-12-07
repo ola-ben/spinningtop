@@ -125,6 +125,7 @@ const ROUTES: [string, Access][] = [
   ["/admin/team", "owner"],
   ["/admin/settings", "settings.manage"],
   ["/admin/delivery", "delivery.manage"],
+  ["/admin/coupons", "settings.manage"],
 ];
 
 export function routeAccess(pathname: string): Access | null {

@@ -91,6 +91,7 @@ export default function SiteFooter() {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/60">
               Professional care for clothes and spaces. Products and practical training — one trusted brand.
             </p>
+            <AccreditationFooter />
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-8">
@@ -108,9 +109,6 @@ export default function SiteFooter() {
             ))}
           </nav>
         </div>
-
-        {/* Certified by / Member of */}
-        <AccreditationFooter />
 
         {/* Bottom bar: copyright + socials.
             Extra space (bottom on mobile, right from sm) so the floating

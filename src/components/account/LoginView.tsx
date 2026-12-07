@@ -57,6 +57,7 @@ export default function LoginView() {
   // Signed in → back to where they came from (e.g. checkout), else the account page.
   useEffect(() => {
     if (!user) return;
+    if (user.staff) return router.replace("/admin/"); // team members use the admin
     const next = new URLSearchParams(window.location.search).get("next") ?? "";
     router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/account/");
   }, [user, router]);

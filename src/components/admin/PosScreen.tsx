@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAdminProducts } from "@/components/admin/CatalogueForms";
 import { loadAdminOrders } from "@/lib/admin-orders";
 import { POS_PAYMENTS, paymentLabel, recordPosSale, type PosPayment } from "@/lib/pos";
@@ -10,6 +10,8 @@ import { useServicePrices, type ServicePrice } from "@/lib/service-prices";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import { BRANCHES } from "@/lib/site";
 import Busy from "@/components/Busy";
+import CouponField, { type AppliedCoupon } from "@/components/CouponField";
+import { checkCoupon } from "@/lib/coupons";
 import { PageHeader, btn, inputClass } from "./ui";
 
 /* Admin → Point of sale. Front desk rings up walk-in sales; each sale is saved as a
@@ -18,7 +20,7 @@ import { PageHeader, btn, inputClass } from "./ui";
 
 /** custom = a service / item typed in at the desk (not a shop product). */
 type Line = { uid: number; product: Product; qty: number; size: string; custom?: boolean; serviceId?: string };
-type Receipt = { id: string; lines: Line[]; total: number; payment: PosPayment; outlet: string; customer: string; at: Date };
+type Receipt = { id: string; lines: Line[]; subtotal: number; coupon: string; discount: number; total: number; payment: PosPayment; outlet: string; customer: string; at: Date };
 
 let uidSeq = 1;
 
@@ -63,7 +65,31 @@ export default function PosScreen() {
   const shown = products.filter(
     (p) => (category === "All" || p.category === category) && (!q || `${p.name} ${p.size} ${p.category}`.toLowerCase().includes(q)),
   );
-  const total = lines.reduce((n, l) => n + l.product.price * l.qty, 0);
+  const subtotal = lines.reduce((n, l) => n + l.product.price * l.qty, 0);
+  // Coupon split: shop products vs services (price list + typed-in lines).
+  const productsTotal = lines.filter((l) => !l.custom).reduce((n, l) => n + l.product.price * l.qty, 0);
+  const servicesTotal = subtotal - productsTotal;
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponNote, setCouponNote] = useState("");
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal - discount;
+  const couponCode = coupon?.code ?? "";
+  // Sale changed → work the coupon out again.
+  useEffect(() => {
+    if (!couponCode) return;
+    let live = true;
+    void checkCoupon(couponCode, "pos", { amount: productsTotal, services: servicesTotal, phone }).then((r) => {
+      if (!live) return;
+      if (r.ok) setCoupon(r);
+      else {
+        setCoupon(null);
+        setCouponNote(`Coupon removed: ${r.message}`);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [couponCode, productsTotal, servicesTotal, phone]);
   const count = lines.reduce((n, l) => n + l.qty, 0);
 
   function addService(sv: ServicePrice) {
@@ -95,6 +121,8 @@ export default function PosScreen() {
     setCustomer("");
     setPhone("");
     setNote("");
+    setCoupon(null);
+    setCouponNote("");
     setError("");
   }
 
@@ -116,10 +144,11 @@ export default function PosScreen() {
       customerName: customer.trim(),
       phone: phone.trim(),
       note: note.trim(),
+      coupon: coupon?.code,
     });
     setBusy(false);
     if (res.error || !res.id) return setError(res.error ?? "Could not save the sale.");
-    setReceipt({ id: res.id, lines, total, payment, outlet, customer: customer.trim(), at: new Date() });
+    setReceipt({ id: res.id, lines, subtotal, coupon: coupon?.code ?? "", discount, total, payment, outlet, customer: customer.trim(), at: new Date() });
     reset();
     void loadAdminOrders(true); // refresh Orders / Dashboard straight away
   }
@@ -349,6 +378,24 @@ export default function PosScreen() {
           </ul>
 
           <div className="flex flex-col gap-4 border-t border-ink/10 px-5 py-4">
+            <div>
+              <CouponField
+                applied={coupon}
+                onApply={(c) => {
+                  setCoupon(c);
+                  setCouponNote("");
+                }}
+                check={(code) => checkCoupon(code, "pos", { amount: productsTotal, services: servicesTotal, phone })}
+              />
+              {couponNote && <p className="mt-1.5 text-xs text-ink/55">{couponNote}</p>}
+              {discount > 0 && (
+                <div className="mt-2 flex justify-between text-sm">
+                  <span className="text-ink/60">Subtotal {formatNaira(subtotal)}</span>
+                  <span className="font-semibold tabular-nums text-emerald-700">−{formatNaira(discount)}</span>
+                </div>
+              )}
+            </div>
+
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-ink/60">
                 Total · {count} item{count === 1 ? "" : "s"}
@@ -436,6 +483,18 @@ function ReceiptModal({ receipt: r, onClose }: { receipt: Receipt; onClose: () =
             </li>
           ))}
         </ul>
+        {r.discount > 0 && (
+          <>
+            <div className="mt-3 flex justify-between text-sm">
+              <span>Subtotal</span>
+              <span className="tabular-nums">{formatNaira(r.subtotal)}</span>
+            </div>
+            <div className="mt-1 flex justify-between text-sm">
+              <span>Coupon {r.coupon}</span>
+              <span className="tabular-nums">−{formatNaira(r.discount)}</span>
+            </div>
+          </>
+        )}
         <div className="mt-3 flex justify-between font-bold">
           <span>Total</span>
           <span className="tabular-nums">{formatNaira(r.total)}</span>

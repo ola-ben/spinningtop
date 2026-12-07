@@ -3,6 +3,7 @@
 import { toggleWishlist, useWishlist } from "@/lib/wishlist-store";
 import type { Product } from "@/lib/shop-data";
 import { HeartIcon } from "./ShopIcons";
+import { useStoreSettings } from "@/lib/store-settings";
 
 /** ♡ toggle. "overlay" sits on a product photo; "plain" sits beside a title. */
 export default function WishlistButton({
@@ -13,6 +14,9 @@ export default function WishlistButton({
   variant?: "overlay" | "plain";
 }) {
   const saved = useWishlist().includes(product.id);
+  // Admin → Settings → Wishlist off: no hearts.
+  const { wishlist } = useStoreSettings();
+  if (!wishlist) return null;
   const label = saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`;
 
   return (

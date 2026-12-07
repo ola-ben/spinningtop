@@ -2,6 +2,7 @@ import { ShopSwitch } from "@/components/admin/CatalogueForms";
 import { Card, Field, PageHeader, SettingRow, Toggle, btn, inputClass } from "@/components/admin/ui";
 import { LINK_HUB, PHONE_DISPLAY, SITE_DESCRIPTION, SITE_NAME, SOCIALS, WHATSAPP_NUMBER } from "@/lib/site";
 import { getShopSettings } from "@/lib/shop-settings";
+import { MaintenanceButton, StoreSwitch } from "@/components/admin/StoreSwitch";
 
 export const metadata = { title: "Settings" };
 
@@ -73,14 +74,18 @@ export default async function SettingsPage() {
               <SettingRow title="Online shop" description="Show products on /shop. Off shows “Coming soon”. (Live)">
                 <ShopSwitch initialOn={showProducts} />
               </SettingRow>
-              <SettingRow title="Cart orders via WhatsApp" description="Customers send their cart as a WhatsApp message.">
-                <Toggle label="Cart orders via WhatsApp" defaultChecked />
+              <SettingRow title="Cart orders via WhatsApp" description="“Order on WhatsApp” button in the cart: customers send their cart as a WhatsApp message. (Live)">
+                <StoreSwitch setting="whatsappCart" label="Cart orders via WhatsApp" />
               </SettingRow>
-              <SettingRow title="Online payment" description="Paystack / Flutterwave — Phase 2 (Brand Book p.15).">
-                <Toggle label="Online payment" />
+              <SettingRow title="Online payment" description="On: customers pay with Paystack at checkout. Off: they pay at pickup or on delivery, and you mark orders paid. (Live)">
+                <StoreSwitch
+                  setting="onlinePayment"
+                  label="Online payment"
+                  confirmOff="Turn off online payment? New shop orders will be pay at pickup / on delivery (no Paystack) until you turn it back on."
+                />
               </SettingRow>
-              <SettingRow title="Wishlist">
-                <Toggle label="Wishlist" defaultChecked />
+              <SettingRow title="Wishlist" description="♡ save-for-later on products, and the Wishlist links. (Live)">
+                <StoreSwitch setting="wishlist" label="Wishlist" />
               </SettingRow>
             </div>
           </Card>
@@ -97,10 +102,8 @@ export default async function SettingsPage() {
           </Card>
 
           <Card title="Danger zone">
-            <p className="text-xs text-ink/55">Put the whole website into maintenance mode.</p>
-            <button type="button" className={`${btn.danger} mt-3 w-full`}>
-              Enable maintenance mode
-            </button>
+            <p className="text-xs text-ink/55">Put the whole website into maintenance mode. Customers see “We&rsquo;ll be back soon”; the admin keeps working. (Live)</p>
+            <MaintenanceButton />
           </Card>
         </div>
       </div>

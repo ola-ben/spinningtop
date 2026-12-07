@@ -29,6 +29,7 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
       { href: "/admin/orders", label: "Orders", icon: "orders" },
       { href: "/admin/reports", label: "Reports", icon: "reports" },
       { href: "/admin/delivery", label: "Delivery", icon: "delivery" },
+      { href: "/admin/coupons", label: "Coupons", icon: "vouchers" },
       { href: "/admin/customers", label: "Customers", icon: "customers" },
       { href: "/admin/reviews", label: "Reviews", icon: "reviews" },
     ],

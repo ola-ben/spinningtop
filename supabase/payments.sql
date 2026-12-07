@@ -19,6 +19,7 @@ alter table public.orders add column if not exists payment_reference text not nu
 alter table public.orders add column if not exists paid_at           timestamptz;
 alter table public.orders add column if not exists paid_amount       integer;        -- naira, as confirmed by Paystack
 alter table public.orders add column if not exists auto_cancelled_at timestamptz;    -- set when cancelled for not paying in time
+alter table public.orders add column if not exists discount          integer not null default 0;  -- coupon (coupons.sql); never on delivery
 
 -- New website orders are paid online with Paystack.
 alter table public.orders alter column payment_method set default 'paystack';
@@ -55,7 +56,7 @@ begin
     'phone', o.phone,
     'status', o.status,
     'payment_status', o.payment_status,
-    'total', o.subtotal + o.delivery_fee
+    'total', o.subtotal - o.discount + o.delivery_fee
   );
 end;
 $$;
@@ -83,7 +84,7 @@ begin
     return jsonb_build_object('ok', true, 'already', true, 'status', o.status);
   end if;
 
-  v_total := o.subtotal + o.delivery_fee;
+  v_total := o.subtotal - o.discount + o.delivery_fee;
   if coalesce(p_amount_kobo, 0) < v_total::bigint * 100 then
     insert into public.order_status_history (order_id, status, note)
     values (o.id, o.status, 'Payment amount did not match the order total (reference ' || left(coalesce(p_reference, ''), 80) || '). Please check Paystack.');

@@ -38,7 +38,7 @@ export const PERMISSION_GROUPS: { label: string; items: { key: Permission; label
   { label: "Academy", items: [{ key: "academy.view", label: "View" }] },
   { label: "Delivery", items: [{ key: "delivery.manage", label: "Manage areas & prices" }] },
   { label: "Dashboard", items: [{ key: "dashboard.sales", label: "See sales totals" }] },
-  { label: "Settings", items: [{ key: "settings.manage", label: "Shop on/off & settings" }] },
+  { label: "Settings", items: [{ key: "settings.manage", label: "Shop on/off, coupons & settings" }] },
 ];
 
 /** Ticking one of these also ticks the "View" it depends on (and unticking View clears them). */

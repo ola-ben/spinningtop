@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import HashlessLinks from "@/components/HashlessLinks";
+import MaintenanceGate from "@/components/MaintenanceGate";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen bg-paper antialiased">
         {children}
         <HashlessLinks />
+        <MaintenanceGate />
       </body>
     </html>
   );

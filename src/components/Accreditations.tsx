@@ -40,18 +40,15 @@ export function AccreditationStrip() {
   );
 }
 
-/** Footer: smaller logos with one line each. */
+/** Footer: text only (no logos), under the brand blurb. */
 export function AccreditationFooter() {
   return (
-    <div className="flex flex-col gap-5 border-t border-ink/10 py-8 sm:flex-row sm:items-center sm:gap-10">
+    <ul className="mt-5 max-w-xs space-y-1.5 text-xs leading-snug text-ink/60">
       {ACCREDITATIONS.map((a) => (
-        <div key={a.name} className="flex items-center gap-4">
-          <Image src={a.logo.src} alt={a.name} width={a.logo.width} height={a.logo.height} className="h-10 w-auto shrink-0 object-contain" />
-          <p className="max-w-[15rem] text-xs leading-snug text-ink/60">
-            <span className="font-semibold text-ink/80">{a.label}</span> {a.name}
-          </p>
-        </div>
+        <li key={a.name}>
+          <span className="font-semibold text-ink/80">{a.label}</span> {a.name}
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

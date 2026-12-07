@@ -134,7 +134,8 @@ if (($o['type'] ?? '') === 'booking') {
   $summary = '<table cellpadding="0" cellspacing="0" style="margin:0 0 20px;width:100%;border-top:1px solid #eee;">' .
     $row('Services', $servicesHtml) .
     $row('Pickup / drop-off', $h($logistics)) .
-    $row('Area', $h($o['area'] ?? '')) . '</table>';
+    $row('Area', $h($o['area'] ?? '')) .
+    (trim($o['coupon_code'] ?? '') !== '' ? $row('Coupon', $h($o['coupon_code']) . (trim($o['coupon_label'] ?? '') !== '' ? ' &middot; ' . $h($o['coupon_label']) . ' (taken off your quote)' : '')) : '') . '</table>';
 
   $customerHtml = mail_shell($site, $h($bSubject), 'Booking status: <b style="color:#111;">' . $h($o['status']) . '</b>',
     '<p style="margin:0 0 12px;font-size:15px;color:#333;">' . $hello . '</p>' .
@@ -163,6 +164,7 @@ if (($o['type'] ?? '') === 'booking') {
       $row('Services', $servicesHtml) .
       $row('Pickup / drop-off', $h($logistics)) .
       ($custNote !== '' ? $row('Customer note', nl2br($h($custNote))) : '') .
+      (trim($o['coupon_code'] ?? '') !== '' ? $row('Coupon', $h($o['coupon_code']) . ' &middot; ' . $h($o['coupon_label'] ?? '') . ' &mdash; take this off the quote') : '') .
       $row('Photos', $photos ? "$photos attached (view in admin)" : 'None') . '</table>';
     $buttons = [[$site . '/admin/orders/?view=bookings', 'Open in admin', '#111']];
     if ($digits !== '') $buttons[] = ['https://wa.me/' . $digits, 'WhatsApp customer', '#25D366'];
@@ -181,7 +183,7 @@ if (($o['type'] ?? '') === 'booking') {
 
 // New (paid) order → push to the team's devices first.
 if (($o['status'] ?? '') === 'Received') {
-  $pushTotal = (int) ($o['subtotal'] ?? 0) + (int) ($o['delivery_fee'] ?? 0);
+  $pushTotal = (int) ($o['subtotal'] ?? 0) - (int) ($o['discount'] ?? 0) + (int) ($o['delivery_fee'] ?? 0);
   $pushPaid = ($o['payment_status'] ?? '') === 'paid';
   push_notify_team($config, ($pushPaid ? 'New paid order ' : 'New order ') . $o['id'] . ' · ' . html_entity_decode($naira($pushTotal)),
     trim(($o['customer_name'] ?? '') . ' · ' . (($o['fulfilment'] ?? '') === 'delivery' ? 'Delivery' : 'Pickup')),
@@ -230,7 +232,15 @@ foreach (($o['items'] ?? []) as $it) {
 // Delivery (fee per area) — the fee was set by the database at checkout.
 $deliveryFee = (int) ($o['delivery_fee'] ?? 0);
 $deliveryArea = trim($o['delivery_area'] ?? '');
-$orderTotal = (int) ($o['subtotal'] ?? 0) + $deliveryFee;
+// Coupon: comes off the items only, never the delivery fee.
+$discount = (int) ($o['discount'] ?? 0);
+$couponCode = trim($o['coupon_code'] ?? '');
+$orderTotal = (int) ($o['subtotal'] ?? 0) - $discount + $deliveryFee;
+if ($discount > 0) {
+  $rows .= '<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#047857;">Coupon ' . $h($couponCode) .
+    '</td><td align="right" style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#047857;white-space:nowrap;">&minus;' .
+    $naira($discount) . '</td></tr>';
+}
 if (($o['fulfilment'] ?? '') === 'delivery' && $deliveryArea !== '') {
   $rows .= '<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;color:#222;">Delivery' .
     ' &middot; ' . $h($deliveryArea) .
@@ -288,7 +298,8 @@ if ($o['status'] === 'Received' && !empty($config['admin_email'])) {
     $line('Email', $h($o['email'])) .
     $line($pickup ? 'Pickup at' : 'Deliver to', $pickup ? $h($o['outlet'] ?: '—') : $h($o['delivery_address'] ?: '—') . ($deliveryArea !== '' ? ' (' . $h($deliveryArea) . ')' : '')) .
     (!$pickup && $deliveryArea !== '' ? $line('Delivery fee', $naira($deliveryFee)) : '') .
-    $line('Payment', ($o['payment_status'] ?? '') === 'paid' ? 'Paid online' : 'Awaiting online payment') .
+    ($discount > 0 ? $line('Coupon', $h($couponCode) . ' (&minus;' . $naira($discount) . ')') : '') .
+    $line('Payment', ($o['payment_status'] ?? '') === 'paid' ? 'Paid' : (($o['payment_method'] ?? 'paystack') === 'paystack' ? 'Awaiting online payment' : ($pickup ? 'Pay at pickup' : 'Pay on delivery'))) .
     ($custNote !== '' ? $line('Customer note', $h($custNote)) : '');
   $btn = function ($href, $label, $bg) {
     return '<a href="' . $href . '" style="display:inline-block;margin:4px;background:' . $bg .

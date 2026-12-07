@@ -24,6 +24,8 @@ export type NewBooking = {
   outlet: string;
   notes: string;
   photos: File[];
+  /** Coupon code (optional) — saved on the booking for staff to honour. */
+  coupon?: string;
 };
 
 function safeName(name: string) {
@@ -52,7 +54,8 @@ export async function createBooking(b: NewBooking): Promise<{ id?: string; error
   if (!supabaseReady()) return { error: "Booking isn't available right now. Please call us." };
   const up = await uploadPhotos(b.photos);
   if (up.error) return { error: up.error };
-  const { data, error } = await db().rpc("create_booking", {
+  const coupon = (b.coupon ?? "").trim();
+  const { data, error } = await db().rpc(coupon ? "create_booking_coupon" : "create_booking", {
     p_full_name: b.fullName,
     p_phone: b.phone,
     p_email: b.email,
@@ -62,8 +65,10 @@ export async function createBooking(b: NewBooking): Promise<{ id?: string; error
     p_notes: b.notes,
     p_photos: up.paths,
     p_outlet: b.logistics === "drop_off" ? b.outlet : "",
+    ...(coupon ? { p_coupon: coupon } : {}),
   });
   // Messages raised by create_booking are already customer-friendly sentences.
+  if (error && /create_booking_coupon/i.test(error.message)) return { error: "Coupons aren't available right now — please send without the coupon." };
   if (error) return { error: /^[A-Z][^\n]{5,120}\.$/.test(error.message) ? error.message : "Could not send your request. Please try again." };
   return { id: data as string };
 }

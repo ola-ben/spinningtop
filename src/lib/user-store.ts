@@ -19,6 +19,9 @@ export type User = {
   address: string;
   memberSince: string; // ISO date
   newsletter?: "daily" | "weekly" | "none";
+  /** On the Spinning Top team (admins table). Staff use /admin only — no customer
+      account pages, orders, wishlist or checkout. */
+  staff?: boolean;
 };
 
 type ProfileRow = { full_name: string; phone: string; address: string; newsletter: User["newsletter"] };
@@ -38,6 +41,12 @@ const set = (next: User | null) => {
 };
 
 async function loadProfile(id: string, email: string, createdAt: string, metaName?: string) {
+  // Team members (admin-access.sql) get the admin, not a customer account.
+  const { data: isStaff } = await db().rpc("is_admin");
+  if (isStaff === true) {
+    set({ id, email, name: metaName || nameFromEmail(email), phone: "", address: "", memberSince: createdAt, staff: true });
+    return;
+  }
   const { data } = await db().from("profiles").select("full_name, phone, address, newsletter").eq("id", id).maybeSingle();
   let row = data as ProfileRow | null;
   if (!row) {

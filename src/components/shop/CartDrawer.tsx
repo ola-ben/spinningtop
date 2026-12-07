@@ -6,6 +6,9 @@ import ImageSlot from "@/components/ImageSlot";
 import { clearCart, parseCartKey, setQty, type Cart } from "@/lib/cart-store";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "./ShopIcons";
+import { whatsappLink } from "@/lib/site";
+import { useStoreSettings } from "@/lib/store-settings";
+import { WhatsAppIcon } from "@/components/SocialIcon";
 
 /** key = cart key (product id, or "id::size" for sized products). */
 export type Line = { key: string; product: Product; qty: number; size: string };
@@ -42,6 +45,15 @@ export default function CartDrawer({
   const lines = cartLines(cart, products);
   const total = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
+  // Admin → Settings switches (live).
+  const { onlinePayment, whatsappCart } = useStoreSettings();
+  const whatsappOrder = whatsappLink(
+    [
+      "Hello Spinning Top, I'd like to order:",
+      ...lines.map((l) => `• ${l.qty} × ${l.product.name}${l.size ? ` (Size ${l.size})` : l.product.size ? ` (${l.product.size})` : ""} — ${formatNaira(l.product.price * l.qty)}`),
+      `Estimated total: ${formatNaira(total)}`,
+    ].join("\n"),
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -151,7 +163,7 @@ export default function CartDrawer({
                 <span className="font-display text-xl font-bold tabular-nums">{formatNaira(total)}</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-ink/55">
-                Payment is online. Track your order in your account.
+                {onlinePayment ? "Payment is online." : "Pay at pickup or on delivery."} Track your order in your account.
               </p>
               <Link
                 href="/checkout/"
@@ -161,6 +173,18 @@ export default function CartDrawer({
               >
                 Checkout
               </Link>
+              {whatsappCart && (
+                <a
+                  href={whatsappOrder}
+                  target="_blank"
+                  rel="noopener"
+                  tabIndex={tab}
+                  className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-[#25D366] py-3 text-sm font-bold text-[#128C4A] transition-colors hover:bg-[#25D366]/10"
+                >
+                  <WhatsAppIcon className="h-5 w-5" />
+                  Order on WhatsApp
+                </a>
+              )}
               <button
                 type="button"
                 onClick={clearCart}

@@ -21,6 +21,9 @@ export type ReportOrder = {
   email: string;
   subtotal: number;
   deliveryFee: number;
+  /** Coupon discount (never on delivery). */
+  discount: number;
+  couponCode: string;
   total: number;
   items: { productId: string | null; name: string; qty: number; unitPrice: number }[];
 };
@@ -91,6 +94,8 @@ type Row = {
   email: string;
   subtotal: number;
   delivery_fee: number | null;
+  discount?: number | null;
+  coupon_code?: string | null;
   order_items: { product_id: string | null; name: string; qty: number; unit_price: number }[];
 };
 
@@ -99,7 +104,8 @@ export async function loadReportOrders(p: Period): Promise<ReportOrder[]> {
   const { data, error } = await db()
     .from("orders")
     .select(
-      "id, created_at, channel, status, payment_status, payment_method, fulfilment, outlet, customer_name, phone, email, subtotal, delivery_fee, order_items(product_id, name, qty, unit_price)",
+      // "*" so it keeps working before coupons.sql adds discount / coupon_code.
+      "*, order_items(product_id, name, qty, unit_price)",
     )
     .gte("created_at", p.from.toISOString())
     .lt("created_at", p.to.toISOString())
@@ -121,7 +127,9 @@ export async function loadReportOrders(p: Period): Promise<ReportOrder[]> {
     email: r.email,
     subtotal: r.subtotal,
     deliveryFee: r.delivery_fee ?? 0,
-    total: r.subtotal + (r.delivery_fee ?? 0),
+    discount: r.discount ?? 0,
+    couponCode: r.coupon_code ?? "",
+    total: r.subtotal - (r.discount ?? 0) + (r.delivery_fee ?? 0),
     items: (r.order_items ?? []).map((i) => ({ productId: i.product_id, name: i.name, qty: i.qty, unitPrice: i.unit_price })),
   }));
 }

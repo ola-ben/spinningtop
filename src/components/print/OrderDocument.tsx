@@ -192,6 +192,7 @@ export default function OrderDocument() {
         {/* Totals */}
         <div className={compact ? "mt-2 border-t border-dashed border-ink/40 pt-2 text-[11px]" : "mt-4 ml-auto w-full max-w-xs text-sm"}>
           <Row label="Subtotal" value={formatNaira(o.subtotal)} />
+          {o.discount > 0 && <Row label={`Coupon ${o.couponCode}`} value={`−${formatNaira(o.discount)}`} />}
           {o.deliveryFee > 0 && <Row label={`Delivery${o.deliveryArea ? ` (${o.deliveryArea})` : ""}`} value={formatNaira(o.deliveryFee)} />}
           <div className={compact ? "mt-1 flex justify-between text-sm font-bold" : "mt-2 flex justify-between border-t-2 border-ink pt-2 text-base font-bold"}>
             <span>Total</span>

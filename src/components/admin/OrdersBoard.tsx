@@ -419,6 +419,12 @@ function OrderDetails({
                 </span>
               </li>
             ))}
+            {o.discount > 0 && (
+              <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-emerald-700">
+                <span>Coupon {o.couponCode}</span>
+                <span className="font-semibold tabular-nums">−{formatNaira(o.discount)}</span>
+              </li>
+            )}
             {o.fulfilment === "delivery" && o.deliveryArea && (
               <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>

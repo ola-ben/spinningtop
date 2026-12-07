@@ -14,7 +14,12 @@ export default function SiteHeader() {
   const pathname = usePathname();
   // Customer account: Sign in → /login, or My account once signed in (demo).
   const user = useUser();
-  const account = user ? { href: "/account", label: "My account" } : { href: "/login", label: "Sign in" };
+  // Team members go to the admin, not a customer account.
+  const account = user?.staff
+    ? { href: "/admin", label: "Admin" }
+    : user
+      ? { href: "/account", label: "My account" }
+      : { href: "/login", label: "Sign in" };
   const isHome = pathname === "/";
 
   /* A link is active when you're on its page, or (on the home page) scrolled to its section. */

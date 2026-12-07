@@ -93,7 +93,7 @@ export default function ReportsScreen() {
   function exportOrders() {
     downloadCsv(
       `${fileBase}-orders`,
-      ["Order", "Date", "Channel", "Status", "Paid", "Payment method", "Pickup / delivery", "Outlet", "Customer", "Phone", "Email", "Items", "Subtotal (NGN)", "Delivery (NGN)", "Total (NGN)"],
+      ["Order", "Date", "Channel", "Status", "Paid", "Payment method", "Pickup / delivery", "Outlet", "Customer", "Phone", "Email", "Items", "Subtotal (NGN)", "Coupon", "Discount (NGN)", "Delivery (NGN)", "Total (NGN)"],
       all.map((o) => [
         o.id,
         new Date(o.createdAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos" }),
@@ -108,6 +108,8 @@ export default function ReportsScreen() {
         o.email,
         o.items.map((i) => `${i.qty} x ${i.name}`).join("; "),
         o.subtotal,
+        o.couponCode,
+        o.discount,
         o.deliveryFee,
         o.total,
       ]),

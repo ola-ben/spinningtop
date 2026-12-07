@@ -217,6 +217,11 @@ export default function BookingsBoard() {
                       <span className="line-clamp-2">
                         {b.serviceNames.join(", ")}
                       </span>
+                      {b.couponCode && (
+                        <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                          Coupon {b.couponCode}
+                        </span>
+                      )}
                     </td>
                     <td className={`${table.td} text-ink/65`}>{b.area}</td>
                     <td className={`${table.td} text-ink/65`}>
@@ -376,6 +381,12 @@ function BookingDetails({
               </li>
             ))}
           </ul>
+          {b.couponCode && (
+            <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              Coupon <span className="font-mono font-bold">{b.couponCode}</span>
+              {b.couponLabel && ` · ${b.couponLabel}`} — take this off the quote.
+            </p>
+          )}
         </section>
 
         <section>

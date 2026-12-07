@@ -34,6 +34,8 @@ begin
     'outlet', b.outlet,
     'customer_note', b.notes,
     'photo_count', coalesce(array_length(b.photos, 1), 0),
+    'coupon_code', coalesce(to_jsonb(b) ->> 'coupon_code', ''),
+    'coupon_label', coalesce(to_jsonb(b) ->> 'coupon_label', ''),
     'note', coalesce((select h.note from booking_status_history h
                       where h.booking_id = b.id order by h.created_at desc, h.id desc limit 1), '')
   )

@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ShopChrome from "@/components/shop/ShopChrome";
 import { signOut, useHydrated, useUser } from "@/lib/user-store";
 import type { Product } from "@/lib/shop-data";
 import { AccountIcon, type AccountIconName } from "./AccountIcons";
+import { useStoreSettings } from "@/lib/store-settings";
+
+/** Account menu items, without Wishlist when it's switched off (Admin → Settings). */
+function useAccountNav() {
+  const { wishlist } = useStoreSettings();
+  return wishlist ? ACCOUNT_NAV : ACCOUNT_NAV.filter((i) => i.href !== "/account/wishlist");
+}
 
 type NavItem = { href: string; label: string; icon?: AccountIconName };
 
@@ -32,7 +39,13 @@ export default function AccountShell({ products, children }: { products: Product
   const hydrated = useHydrated();
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const isRoot = pathname === "/account";
-  const ready = hydrated && !!user;
+  const staff = !!user?.staff;
+  const ready = hydrated && !!user && !staff;
+  // Team members have no customer account: send them to the admin.
+  const router = useRouter();
+  useEffect(() => {
+    if (staff) router.replace("/admin/");
+  }, [staff, router]);
 
   return (
     <ShopChrome products={products} query={query} onQuery={setQuery} navigate>
@@ -68,6 +81,7 @@ function useLogout() {
 /* Desktop sidebar */
 function SideNav({ pathname }: { pathname: string }) {
   const logout = useLogout();
+  const nav = useAccountNav();
   const row = (active: boolean) =>
     `flex items-center gap-4 px-4 py-3 text-sm transition-colors ${
       active ? "bg-ink/[0.08] font-semibold text-ink" : "text-ink/80 hover:bg-ink/[0.04]"
@@ -76,7 +90,7 @@ function SideNav({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="My account">
       <ul>
-        {[{ href: "/account", label: "My Account", icon: "user" as const }, ...ACCOUNT_NAV].map((item) => {
+        {[{ href: "/account", label: "My Account", icon: "user" as const }, ...nav].map((item) => {
           const active = pathname === item.href;
           return (
             <li key={item.href}>
@@ -116,6 +130,7 @@ function SideNav({ pathname }: { pathname: string }) {
 /* Mobile /account — the menu itself */
 function MobileMenu({ name, email }: { name: string; email: string }) {
   const logout = useLogout();
+  const nav = useAccountNav();
   const row = "flex items-center gap-4 border-b border-ink/[0.06] bg-paper px-4 py-3.5 text-[15px] text-ink last:border-b-0";
   const heading = "bg-ink/[0.04] px-4 pb-2 pt-4 text-xs font-medium uppercase tracking-wide text-ink/50";
 
@@ -128,7 +143,7 @@ function MobileMenu({ name, email }: { name: string; email: string }) {
 
       <p className={heading}>My account</p>
       <ul>
-        {ACCOUNT_NAV.map((item) => (
+        {nav.map((item) => (
           <li key={item.href}>
             <Link href={item.href} className={row}>
               {item.icon && <AccountIcon name={item.icon} className="h-5 w-5 shrink-0 text-ink/70" />}
