@@ -13,6 +13,13 @@
 
 alter table public.products add column if not exists sizes text[] not null default '{}';
 
+-- Delivery fees per outlet (delivery-outlets.sql) — place_order reads this column.
+do $ begin
+  if to_regclass('public.delivery_zones') is not null then
+    alter table public.delivery_zones add column if not exists outlet_prices jsonb not null default '{}';
+  end if;
+end $;
+
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text);
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text, uuid);
 create or replace function public.place_order(
@@ -41,6 +48,7 @@ declare
   v_courier text := '';
   v_area    text := '';
   v_fee     integer := 0;
+  v_prices  jsonb := '{}';
   v_size    text;
 begin
   if uid is null then
@@ -49,17 +57,25 @@ begin
   if p_fulfilment not in ('pickup', 'delivery') then
     raise exception 'Choose pickup or delivery.';
   end if;
-  if p_fulfilment = 'pickup' and coalesce(trim(p_outlet), '') = '' then
-    raise exception 'Choose a pickup outlet.';
+  if coalesce(trim(p_outlet), '') = '' then
+    raise exception '%', case when p_fulfilment = 'pickup' then 'Choose a pickup outlet.' else 'Choose the outlet to deliver from.' end;
   end if;
   if p_fulfilment = 'delivery' and coalesce(trim(p_delivery_address), '') = '' then
     raise exception 'Enter a delivery address.';
   end if;
   if p_fulfilment = 'delivery' then
-    select courier, area, price into v_courier, v_area, v_fee
+    select courier, area, price, coalesce(outlet_prices, '{}') into v_courier, v_area, v_fee, v_prices
       from public.delivery_zones where id = p_delivery_zone and active;
     if not found then
       raise exception 'Choose your delivery area.';
+    end if;
+    -- Fees per outlet (delivery-outlets.sql): {"Oluyole, Ibadan": 600, "Dominion University": 2000}.
+    -- Areas without per-outlet fees keep their single fee.
+    if v_prices <> '{}'::jsonb then
+      if not (v_prices ? trim(p_outlet)) then
+        raise exception 'We don''t deliver to % from the % outlet. Choose the other outlet or pickup.', v_area, trim(p_outlet);
+      end if;
+      v_fee := (v_prices ->> trim(p_outlet))::integer;
     end if;
   end if;
   if coalesce(trim(p_phone), '') = '' then
@@ -80,7 +96,7 @@ begin
     coalesce((select email from auth.users where id = uid), ''),
     left(trim(p_phone), 40),
     p_fulfilment,
-    case when p_fulfilment = 'pickup' then left(trim(p_outlet), 120) else '' end,
+    left(trim(p_outlet), 120),  -- pickup outlet, or the outlet delivering
     case when p_fulfilment = 'delivery' then left(trim(p_delivery_address), 500) else '' end,
     left(coalesce(trim(p_customer_note), ''), 1000),
     v_courier,

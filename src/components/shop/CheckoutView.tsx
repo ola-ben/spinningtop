@@ -9,7 +9,8 @@ import { useLiveProducts } from "@/lib/live-catalogue";
 import { placeOrder, startPayment } from "@/lib/order-data";
 import { formatNaira, type Product } from "@/lib/shop-data";
 import { BRANCHES } from "@/lib/site";
-import { useDeliveryZones } from "@/lib/delivery";
+import { feeFor, useDeliveryZones } from "@/lib/delivery";
+import { setOutlet, useOutlet } from "@/lib/outlet-store";
 import { signInWithGoogle, useHydrated, useUser } from "@/lib/user-store";
 import { GoogleLogo, MailIcon } from "@/components/account/AuthIcons";
 import { cartLines } from "./CartDrawer";
@@ -38,8 +39,12 @@ export default function CheckoutView({ products: initial }: { products: Product[
   // Delivery: fixed fee per area, set by the team in Admin → Delivery.
   const { zones, loading: zonesLoading } = useDeliveryZones();
   const [zoneId, setZoneId] = useState("");
-  const zone = zones.find((z) => z.id === zoneId && z.active) ?? null;
-  const deliveryFee = fulfilment === "delivery" && zone ? zone.price : 0;
+  // Outlet chosen in the shop header (or here). Delivery fees depend on it.
+  const outlet = useOutlet();
+  const areas = zones.filter((z) => z.active && feeFor(z, outlet) !== null);
+  const zone = areas.find((z) => z.id === zoneId) ?? null;
+  const zoneFee = zone ? (feeFor(zone, outlet) ?? 0) : 0;
+  const deliveryFee = fulfilment === "delivery" && zone ? zoneFee : 0;
   const total = subtotal + deliveryFee;
   const [toast, setToast] = useState("");
   useEffect(() => {
@@ -81,7 +86,6 @@ export default function CheckoutView({ products: initial }: { products: Product[
     const d = new FormData(e.currentTarget);
     const name = String(d.get("name") ?? "").trim();
     const phone = String(d.get("phone") ?? "").trim();
-    const outlet = String(d.get("outlet") ?? "");
     const address = String(d.get("address") ?? "").trim();
     if (!name) return setError("Enter your name.");
     if (phone.replace(/\D/g, "").length < 10) return setError("Enter a phone number we can call or WhatsApp.");
@@ -181,17 +185,24 @@ export default function CheckoutView({ products: initial }: { products: Product[
               ))}
             </div>
 
-            {fulfilment === "pickup" ? (
-              <Field label="Pickup outlet" className="mt-4">
-                <select name="outlet" defaultValue={BRANCHES[0].name} className={`${input} cursor-pointer`}>
-                  {BRANCHES.map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ) : (
+            <Field label={fulfilment === "pickup" ? "Pickup outlet" : "Deliver from"} className="mt-4">
+              <select
+                name="outlet"
+                value={outlet}
+                onChange={(e) => {
+                  setOutlet(e.target.value);
+                  setZoneId(""); // fees differ per outlet: choose the area again
+                }}
+                className={`${input} cursor-pointer`}
+              >
+                {BRANCHES.map((b) => (
+                  <option key={b.id} value={b.name}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {fulfilment === "delivery" && (
               <>
                 <Field label="Delivery area" className="mt-4">
                   <select
@@ -202,15 +213,13 @@ export default function CheckoutView({ products: initial }: { products: Product[
                     className={`${input} cursor-pointer disabled:cursor-wait`}
                   >
                     <option value="" disabled>
-                      {zonesLoading ? "Loading areas" : zones.length ? "Choose your area" : "No delivery areas yet — choose pickup"}
+                      {zonesLoading ? "Loading areas" : areas.length ? "Choose your area" : `No delivery areas from ${outlet} yet — choose pickup or the other outlet`}
                     </option>
-                    {zones
-                      .filter((z) => z.active)
-                      .map((z) => (
-                        <option key={z.id} value={z.id}>
-                          {z.area} — {formatNaira(z.price)}
-                        </option>
-                      ))}
+                    {areas.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.area} — {formatNaira(feeFor(z, outlet) ?? 0)}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <p className="mt-1.5 text-xs text-ink/50">Area not listed? Choose pickup, or WhatsApp us and we&rsquo;ll help.</p>
@@ -259,8 +268,8 @@ export default function CheckoutView({ products: initial }: { products: Product[
                 <span className="tabular-nums">{formatNaira(subtotal)}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-ink/65">Delivery{zone ? ` · ${zone.area}` : ""}</span>
-                <span className="tabular-nums">{zone ? formatNaira(zone.price) : "Choose area"}</span>
+                <span className="text-ink/65">Delivery{zone ? ` · ${zone.area} (from ${outlet})` : ""}</span>
+                <span className="tabular-nums">{zone ? formatNaira(zoneFee) : "Choose area"}</span>
               </div>
             </div>
           )}

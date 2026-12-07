@@ -20,6 +20,7 @@ import {
 import ShopSearch, { type SearchScope } from "./ShopSearch";
 import { useWishlist } from "@/lib/wishlist-store";
 import { signOut, useUser } from "@/lib/user-store";
+import { OUTLETS, setOutlet, useOutlet } from "@/lib/outlet-store";
 import type { Product } from "@/lib/shop-data";
 
 type Props = {
@@ -84,6 +85,8 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-ink/10 bg-paper shadow-[0_1px_3px_rgba(49,49,49,0.06)]">
+        {/* Shop pages: which outlet the customer shops from (delivery fees follow it). */}
+        {!scope && <OutletBar />}
         <div
           ref={barRef}
           className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3 sm:px-6 md:flex-nowrap md:gap-x-6"
@@ -428,5 +431,36 @@ function WishlistLink() {
       </span>
       <span className="hidden text-[15px] font-semibold lg:inline">Wishlist</span>
     </Link>
+  );
+}
+
+/** Thin bar: "Shopping from Oluyole ▾" — delivery fees at checkout depend on it. */
+function OutletBar() {
+  const outlet = useOutlet();
+  return (
+    <div className="border-b border-ink/10 bg-tint">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5 text-xs sm:px-6">
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+        <label htmlFor="shop-outlet" className="text-ink/65">
+          Shopping from
+        </label>
+        <select
+          id="shop-outlet"
+          value={outlet}
+          onChange={(e) => setOutlet(e.target.value)}
+          className="cursor-pointer rounded-md border border-ink/15 bg-paper px-2 py-1 text-xs font-semibold text-ink outline-none focus:border-brand"
+        >
+          {OUTLETS.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+        <span className="hidden text-ink/50 sm:inline">· Delivery fees depend on the outlet you choose.</span>
+      </div>
+    </div>
   );
 }

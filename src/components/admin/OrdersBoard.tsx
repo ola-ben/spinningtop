@@ -234,7 +234,7 @@ export default function OrdersBoard() {
                       {o.fulfilment === "pickup"
                         ? `Pickup · ${o.outlet}`
                         : o.deliveryArea
-                          ? `Delivery · ${o.deliveryArea}`
+                          ? `Delivery · ${o.deliveryArea}${o.outlet ? ` · from ${o.outlet}` : ""}`
                           : "Delivery"}
                     </td>
                     <td className={table.td}>
@@ -422,7 +422,7 @@ function OrderDetails({
             {o.fulfilment === "delivery" && o.deliveryArea && (
               <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
-                  Delivery · {o.deliveryArea}
+                  Delivery · {o.deliveryArea}{o.outlet ? ` (from ${o.outlet})` : ""}
                 </span>
                 <span className="font-semibold tabular-nums">
                   {formatNaira(o.deliveryFee)}
