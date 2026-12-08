@@ -1,8 +1,9 @@
 import { ShopSwitch } from "@/components/admin/CatalogueForms";
-import { Card, Field, PageHeader, SettingRow, Toggle, btn, inputClass } from "@/components/admin/ui";
+import { Card, Field, PageHeader, SettingRow, btn, inputClass } from "@/components/admin/ui";
 import { LINK_HUB, PHONE_DISPLAY, SITE_DESCRIPTION, SITE_NAME, SOCIALS, WHATSAPP_NUMBER } from "@/lib/site";
 import { getShopSettings } from "@/lib/shop-settings";
 import { MaintenanceButton, StoreSwitch } from "@/components/admin/StoreSwitch";
+import { AlertSettings } from "@/components/admin/AlertSettings";
 
 export const metadata = { title: "Settings" };
 
@@ -97,15 +98,8 @@ export default async function SettingsPage() {
             </div>
           </Card>
 
-          <Card title="Notifications">
-            <div className="divide-y divide-ink/10">
-              <SettingRow title="New order">
-                <Toggle label="Notify on new order" defaultChecked />
-              </SettingRow>
-              <SettingRow title="Low stock">
-                <Toggle label="Notify on low stock" defaultChecked />
-              </SettingRow>
-            </div>
+          <Card title="Email alerts">
+            <AlertSettings />
           </Card>
 
           <Card title="Danger zone">
