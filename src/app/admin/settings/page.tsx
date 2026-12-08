@@ -87,6 +87,13 @@ export default async function SettingsPage() {
               <SettingRow title="Wishlist" description="♡ save-for-later on products, and the Wishlist links. (Live)">
                 <StoreSwitch setting="wishlist" label="Wishlist" />
               </SettingRow>
+              <SettingRow title="Training Academy" description="On: /academy shows the published courses from Admin → Academy. Off: “Coming soon”. (Live)">
+                <StoreSwitch
+                  setting="academy"
+                  label="Training Academy"
+                  confirmOff="Turn off the Academy page? /academy will show “Coming soon” until you turn it back on."
+                />
+              </SettingRow>
             </div>
           </Card>
 

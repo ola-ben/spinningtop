@@ -17,9 +17,11 @@ export type StoreSettings = {
   wishlist: boolean;
   /** Whole website shows "We'll be back soon" (the admin keeps working). */
   maintenance: boolean;
+  /** /academy shows the courses from Admin → Academy. Off = "Coming soon". */
+  academy: boolean;
 };
 
-export const STORE_DEFAULTS: StoreSettings = { onlinePayment: true, whatsappCart: true, wishlist: true, maintenance: false };
+export const STORE_DEFAULTS: StoreSettings = { onlinePayment: true, whatsappCart: true, wishlist: true, maintenance: false, academy: false };
 
 let current: StoreSettings | null = null;
 let loading: Promise<void> | null = null;

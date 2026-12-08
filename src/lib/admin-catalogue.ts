@@ -64,11 +64,11 @@ export const slugify = (value: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** Shrinks big phone photos (max 1600px, WebP) so pages load fast. */
-async function compressImage(file: File): Promise<Blob> {
+export async function compressImage(file: File): Promise<Blob> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
@@ -103,7 +103,7 @@ async function uploadImage(formData: FormData, folder: "products" | "services", 
 }
 
 /** Deletes an old photo from the bucket (only ones uploaded here, not /images/… files). */
-async function removeStoredImage(url: string | null | undefined) {
+export async function removeStoredImage(url: string | null | undefined) {
   const marker = `/storage/v1/object/public/${IMAGE_BUCKET}/`;
   if (!url || !url.includes(marker)) return;
   await db().storage.from(IMAGE_BUCKET).remove([decodeURIComponent(url.split(marker)[1])]);

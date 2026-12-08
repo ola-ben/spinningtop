@@ -8,6 +8,7 @@
 --   whatsappCart   "Order on WhatsApp" button in the cart.
 --   wishlist       ♡ save-for-later on products and the Wishlist pages.
 --   maintenance    whole website shows "We'll be back soon" (admin keeps working).
+--   academy        /academy shows the courses from Admin → Academy (academy.sql). Off = "Coming soon".
 -- Only the Owner and roles with "settings.manage" can change them (site_settings policy).
 
 insert into public.site_settings (key, value)

@@ -29,6 +29,7 @@ export type Permission =
   | "services.delete"
   | "reviews.view"
   | "academy.view"
+  | "academy.edit"
   | "dashboard.sales"
   | "settings.manage"
   | "delivery.manage";

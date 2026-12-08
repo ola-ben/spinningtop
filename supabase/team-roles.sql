@@ -18,7 +18,7 @@
 --   customers.view   see the customer list
 --   products.view / products.edit / products.delete
 --   services.view / services.edit / services.delete
---   reviews.view, vouchers.view, messages.view, academy.view
+--   reviews.view, vouchers.view, messages.view, academy.view, academy.edit
 --   dashboard.sales  see sales totals on the dashboard
 --   delivery.manage  delivery areas and prices (Admin → Delivery)
 --   settings.manage  shop on/off and site settings
@@ -56,7 +56,7 @@ as $$
     'customers.view',
     'products.view', 'products.edit', 'products.delete',
     'services.view', 'services.edit', 'services.delete',
-    'reviews.view', 'vouchers.view', 'messages.view', 'academy.view',
+    'reviews.view', 'vouchers.view', 'messages.view', 'academy.view', 'academy.edit',
     'dashboard.sales', 'settings.manage', 'delivery.manage'
   ]::text[];
 $$;

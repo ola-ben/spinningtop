@@ -35,7 +35,13 @@ export const PERMISSION_GROUPS: { label: string; items: { key: Permission; label
     ],
   },
   { label: "Reviews", items: [{ key: "reviews.view", label: "View, publish & hide" }] },
-  { label: "Academy", items: [{ key: "academy.view", label: "View" }] },
+  {
+    label: "Academy",
+    items: [
+      { key: "academy.view", label: "View courses & enquiries" },
+      { key: "academy.edit", label: "Add, edit & publish courses" },
+    ],
+  },
   { label: "Delivery", items: [{ key: "delivery.manage", label: "Manage areas & prices" }] },
   { label: "Dashboard", items: [{ key: "dashboard.sales", label: "See sales totals" }] },
   { label: "Settings", items: [{ key: "settings.manage", label: "Shop on/off, coupons & settings" }] },
@@ -50,6 +56,7 @@ export const NEEDS_VIEW: Partial<Record<Permission, Permission>> = {
   "products.delete": "products.view",
   "services.edit": "services.view",
   "services.delete": "services.view",
+  "academy.edit": "academy.view",
 };
 
 export type TeamRole = { id: string; name: string; permissions: Permission[]; members: number };

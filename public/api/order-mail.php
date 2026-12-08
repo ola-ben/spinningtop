@@ -87,6 +87,69 @@ if (($o['type'] ?? '') === 'application') {
   done(200, 'Sent');
 }
 
+// ── Training Academy: enquiry sent from /academy (supabase/academy.sql) ────
+if (($o['type'] ?? '') === 'academy') {
+  $course = trim($o['course'] ?? '') !== '' ? trim($o['course']) : 'General enquiry';
+  push_notify_team($config, 'New Academy enquiry',
+    trim(($o['customer_name'] ?? '') . ' · ' . $course),
+    $site . '/admin/academy/', 'academy-' . $o['id']);
+
+  $aRow = function ($k, $v) {
+    return '<tr><td style="padding:6px 12px 6px 0;font-size:14px;color:#777;white-space:nowrap;vertical-align:top;">' . $k .
+      '</td><td style="padding:6px 0;font-size:14px;color:#111;">' . $v . '</td></tr>';
+  };
+  $intake = trim($o['next_intake'] ?? '');
+  $fee = (int) ($o['fee'] ?? 0);
+  $facts = $aRow('Course', '<b>' . $h($course) . '</b>') .
+    ($fee > 0 ? $aRow('Fee', $naira($fee)) : '') .
+    (trim($o['duration'] ?? '') !== '' ? $aRow('Duration', $h($o['duration'])) : '') .
+    (trim($o['format'] ?? '') !== '' ? $aRow('Taught', $h($o['format'])) : '') .
+    $aRow('Next intake', $h($intake !== '' ? $intake : 'Start any time'));
+
+  // 1) Alert to the business.
+  if (!empty($config['admin_email'])) {
+    $digits = preg_replace('/\D/', '', $o['phone'] ?? '');
+    if (strpos($digits, '0') === 0) $digits = '234' . substr($digits, 1);
+    $details = '<table cellpadding="0" cellspacing="0" style="margin:0 0 20px;width:100%;">' .
+      $aRow('Name', $h($o['customer_name'] ?? '')) .
+      $aRow('Phone', $h($o['phone'] ?? '')) .
+      $aRow('Email', '<a href="mailto:' . $h($to) . '" style="color:#0000FE;">' . $h($to) . '</a>') .
+      $facts .
+      (trim($o['message'] ?? '') !== '' ? $aRow('Message', nl2br($h($o['message']))) : '') . '</table>';
+    $buttons = [[$site . '/admin/academy/', 'Open in admin', '#111']];
+    if ($digits !== '') $buttons[] = ['https://wa.me/' . $digits, 'WhatsApp them', '#25D366'];
+    $subject = 'New Academy enquiry: ' . ($o['customer_name'] ?? '') . " ($course)";
+    $aHtml = mail_shell($site, 'New Academy enquiry', 'Sent from the Training Academy page on the website.', $details, $buttons, false);
+    $aText = "New Academy enquiry\nName: {$o['customer_name']}\nPhone: {$o['phone']}\nEmail: $to\nCourse: $course\n" .
+      'Message: ' . ($o['message'] ?? '') . "\n\nOpen in admin: $site/admin/academy/";
+    foreach (array_filter(array_map('trim', explode(',', $config['admin_email']))) as $admin) {
+      if (!filter_var($admin, FILTER_VALIDATE_EMAIL)) continue;
+      try { smtp_send($config, $admin, $subject, $aHtml, $aText); }
+      catch (Exception $e) { error_log('order-mail academy admin: ' . $e->getMessage()); }
+    }
+  }
+
+  // 2) Confirmation to the person who asked.
+  $intro = "Thank you for your interest in the Spinning Top Training Academy. We've received your enquiry about <b>" . $h($course) .
+    "</b> and our team will contact you soon with dates, payment and how to join.";
+  $link = trim($o['link_url'] ?? '');
+  $cButtons = [[$site . '/academy/', 'See all courses', '#111']];
+  if (preg_match('#^https://#i', $link)) array_unshift($cButtons, [$link, 'Open the course link', '#0000FE']);
+  $cHtml = mail_shell($site, "We've received your enquiry", 'Spinning Top Training Academy',
+    '<p style="margin:0 0 12px;font-size:15px;color:#333;">' . $hello . '</p>' .
+    '<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#333;">' . $intro . '</p>' .
+    '<table cellpadding="0" cellspacing="0" style="margin:0 0 20px;width:100%;">' . $facts . '</table>',
+    $cButtons, true);
+  try {
+    smtp_send($config, $to, "We've received your Academy enquiry", $cHtml,
+      html_entity_decode(strip_tags($intro)) . "\n\nCourse: $course\n\nSpinning Top Training Academy");
+  } catch (Exception $e) {
+    error_log('order-mail academy: ' . $e->getMessage());
+    done(502, 'Send failed');
+  }
+  done(200, 'Sent');
+}
+
 // ── Service bookings (Phase E) ─────────────────────────────────────────────
 if (($o['type'] ?? '') === 'booking') {
   // Push to the team's devices first, so it goes out even if an email fails.

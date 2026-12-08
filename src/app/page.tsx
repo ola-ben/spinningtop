@@ -2,6 +2,7 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import RotatingWord from "@/components/RotatingWord";
 import SiteHeader from "@/components/SiteHeader";
+import InstallBanner from "@/components/InstallBanner";
 import SiteFooter from "@/components/SiteFooter";
 import ArrowIcon from "@/components/ArrowIcon";
 import ImageSlot from "@/components/ImageSlot";
@@ -160,6 +161,8 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
       />
+      {/* Mobile: install-the-app banner above the menu (closes smoothly) */}
+      <InstallBanner />
       <SiteHeader />
 
       <main>
@@ -482,7 +485,7 @@ export default function Home() {
         </section>
 
         {/* 5. CORPORATE ------------------------------------------------- */}
-        <section id="corporate" className="scroll-mt-20 bg-tint">
+        <section id="corporate" className="scroll-mt-20 bg-[#e2e5ff]">
           <Reveal className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-16">
             <div>
               <p className="eyebrow">For organisations</p>
@@ -507,7 +510,8 @@ export default function Home() {
         <AccreditationStrip />
 
         {/* 5b. VISIT US ------------------------------------------------- */}
-        <section id="visit" className="scroll-mt-20">
+        {/* Deeper brand-blue tint so it stands out; white cards on top. */}
+        <section id="visit" className="scroll-mt-20 bg-[#e2e5ff]">
           <Reveal className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
             <div className="max-w-xl">
               <p className="eyebrow">Visit us</p>
@@ -516,9 +520,10 @@ export default function Home() {
               </h2>
             </div>
 
-            <div className="mt-12 grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-2">
+            {/* Two separate cards with soft rounded corners. */}
+            <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
               {BRANCHES.map((b) => (
-                <article key={b.id} className="flex flex-col bg-paper p-6 sm:p-8">
+                <article key={b.id} className="flex flex-col rounded-3xl bg-paper p-6 shadow-[0_10px_30px_-12px_rgba(0,0,254,0.18)] ring-1 ring-brand/[0.06] sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{b.name}</h3>
                     {b.hours && <OpenStatus hours={b.hours} />}

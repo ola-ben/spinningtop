@@ -47,6 +47,7 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/team", label: "Team & roles", icon: "team" },
       { href: "/admin/settings", label: "Settings", icon: "settings" },
+      { href: "/admin/guide", label: "Admin guide", icon: "help" },
     ],
   },
 ];
