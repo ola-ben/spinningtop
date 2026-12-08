@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useEffect, useState } from "react";
 import type { Permission } from "@/lib/admin-auth";
 import {
@@ -58,16 +59,7 @@ export default function TeamScreen() {
     return !err;
   }
 
-  const roleOptions = (
-    <>
-      {roles.map((r) => (
-        <option key={r.id} value={r.id}>
-          {r.name}
-        </option>
-      ))}
-      <option value={OWNER}>Owner (full access)</option>
-    </>
-  );
+  const roleOptions = [...roles.map((r) => ({ value: r.id, label: r.name })), { value: OWNER, label: "Owner (full access)" }];
 
   return (
     <div className="flex flex-col gap-6">
@@ -114,15 +106,15 @@ export default function TeamScreen() {
                       {m.isMe ? (
                         <Badge tone={m.isOwner ? "violet" : "blue"}>{m.role}</Badge>
                       ) : (
-                        <select
-                          aria-label={`Role for ${m.email}`}
+                        <Picker
+                          label={`Role for ${m.email}`}
                           value={m.isOwner ? OWNER : (m.roleId ?? "")}
                           disabled={busyKey === `m:${m.userId}`}
-                          onChange={(e) => void run(`m:${m.userId}`, () => updateMember(m.userId, e.target.value), `${m.email} updated.`)}
-                          className={`${inputClass} w-auto cursor-pointer py-1.5`}
-                        >
-                          {roleOptions}
-                        </select>
+                          onChange={(v) => void run(`m:${m.userId}`, () => updateMember(m.userId, v), `${m.email} updated.`)}
+                          options={roleOptions}
+                          placeholder="No role"
+                          className="w-auto min-w-[11rem] rounded-xl border border-ink/15 bg-paper px-3 py-1.5 text-sm text-ink outline-none hover:border-ink/30"
+                        />
                       )}
                     </td>
                     <td className={`${table.td} tabular-nums text-ink/60`}>{formatDate(m.lastSignIn)}</td>
@@ -195,12 +187,7 @@ export default function TeamScreen() {
                 <input name="email" type="email" required placeholder="Worker's email address" className={inputClass} />
               </Field>
               <Field label="Role">
-                <select name="role" required className={`${inputClass} cursor-pointer`} defaultValue="">
-                  <option value="" disabled>
-                    {roles.length ? "Choose a role" : "Create a role first"}
-                  </option>
-                  {roleOptions}
-                </select>
+                <Picker name="role" required label="Role" options={roleOptions} placeholder={roles.length ? "Choose a role" : "Create a role first"} />
               </Field>
               <button type="submit" disabled={busyKey === "invite"} className={`${btn.primary} disabled:opacity-60`}>
                 {busyKey === "invite" ? <Busy text="Adding" /> : "Add worker"}

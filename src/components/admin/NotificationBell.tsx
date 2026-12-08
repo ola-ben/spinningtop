@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MenuSheet, { inSheet } from "@/components/MenuSheet";
 import { useAdminSession } from "@/lib/admin-auth";
 import { useAdminBookings } from "@/lib/admin-bookings";
 import { useAdminOrders } from "@/lib/admin-orders";
@@ -45,7 +46,7 @@ export default function NotificationBell({ className }: { className: string }) {
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!boxRef.current?.contains(e.target as Node) && !inSheet(e.target)) setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -70,9 +71,9 @@ export default function NotificationBell({ className }: { className: string }) {
       {allowed && <NewArrivals />}
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl bg-paper p-5 shadow-xl ring-1 ring-ink/10">
+        <MenuSheet title="Notifications" onClose={() => setOpen(false)} panelClassName="absolute right-0 top-12 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl bg-paper p-5 shadow-xl ring-1 ring-ink/10">
           <p className="flex items-center justify-between gap-3 text-sm font-semibold">
-            Notifications
+            <span className="hidden sm:inline">Notifications</span>
             {state === "on" && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">On</span>}
           </p>
           {!allowed ? (
@@ -96,7 +97,7 @@ export default function NotificationBell({ className }: { className: string }) {
               )}
             </>
           )}
-        </div>
+        </MenuSheet>
       )}
     </div>
   );

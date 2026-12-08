@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useMemo, useState } from "react";
 import { useAdminOrders } from "@/lib/admin-orders";
 import {
@@ -14,7 +15,7 @@ import { ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { useAdminSession } from "@/lib/admin-auth";
 import { toast } from "./Toast";
 import { formatNaira } from "@/lib/shop-data";
-import { Badge, STATUS_TONE, Toolbar, btn, inputClass, table } from "./ui";
+import { Badge, STATUS_TONE, Toolbar, btn, inputClass, pill, table } from "./ui";
 import Busy from "@/components/Busy";
 import {
   OPENED_FILTERS,
@@ -118,22 +119,16 @@ export default function OrdersBoard({ initialQuery = "", initialOpen = null }: {
             aria-label="Search orders"
             className={`${inputClass.replace("rounded-xl", "rounded-full")} min-w-[12rem] flex-1`}
           />
-          <select
+          <Picker
+            label="Opened or not opened"
             value={openedFilter}
-            onChange={(e) => setOpenedFilter(e.target.value as OpenedFilter)}
-            aria-label="Show opened or not opened orders"
-            className={`${inputClass.replace("w-full ", "").replace("rounded-xl", "rounded-full")} w-auto cursor-pointer pr-8`}
-          >
-            {OPENED_FILTERS.map((f) => (
-              <option key={f} value={f}>
-                {f === "All"
-                  ? "Opened & not opened"
-                  : f === "Not opened"
-                    ? `Not opened (${notOpened})`
-                    : `Opened (${orders.length - notOpened})`}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setOpenedFilter(v as OpenedFilter)}
+            className={pill}
+            options={OPENED_FILTERS.map((f) => ({
+              value: f,
+              label: f === "All" ? "Opened & not opened" : f === "Not opened" ? `Not opened (${notOpened})` : `Opened (${orders.length - notOpened})`,
+            }))}
+          />
           {notOpened > 0 && (
             <button
               type="button"
@@ -449,24 +444,15 @@ function OrderDetails({
           >
             Status
           </label>
-          <select
+          <Picker
             id="order-status"
+            label="Status"
             value={status}
             disabled={!canUpdate}
-            onChange={(e) => setStatus(e.target.value as OrderStatus)}
-            className={`${inputClass} mt-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`}
-          >
-            {ORDER_STATUSES.map((s) => (
-              <option
-                key={s}
-                disabled={
-                  s === "Cancelled" && !canCancel && o.status !== "Cancelled"
-                }
-              >
-                {s}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setStatus(v as OrderStatus)}
+            wrapperClassName="mt-2"
+            options={ORDER_STATUSES.map((s) => ({ value: s, label: s, disabled: s === "Cancelled" && !canCancel && o.status !== "Cancelled" }))}
+          />
           {status !== o.status && (
             <input
               value={statusNote}

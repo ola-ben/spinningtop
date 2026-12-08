@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
@@ -390,19 +391,10 @@ export function ServiceForm({ service }: { service?: AdminService }) {
                 <input name="name" required defaultValue={service?.name} className={inputClass} placeholder="e.g. Curtain Cleaning" />
               </Field>
               <Field label="Category">
-                <select name="category" defaultValue={service?.category ?? "Garment care"} className={`${inputClass} cursor-pointer`}>
-                  <option>Garment care</option>
-                  <option>Home care</option>
-                </select>
+                <Picker name="category" label="Category" defaultValue={service?.category ?? "Garment care"} options={["Garment care", "Home care"]} />
               </Field>
               <Field label="Icon" hint="Shown in the admin list.">
-                <select name="icon" defaultValue={service?.icon ?? "laundry"} className={`${inputClass} cursor-pointer capitalize`}>
-                  {SERVICE_ICONS.map((i) => (
-                    <option key={i} value={i}>
-                      {i}
-                    </option>
-                  ))}
-                </select>
+                <Picker name="icon" label="Icon" defaultValue={service?.icon ?? "laundry"} options={SERVICE_ICONS.map((i) => ({ value: i, label: i.charAt(0).toUpperCase() + i.slice(1) }))} />
               </Field>
               <Field label="Summary" className="sm:col-span-2" hint="One or two lines shown under the name.">
                 <textarea

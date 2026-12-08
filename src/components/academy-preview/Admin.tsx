@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -295,21 +296,8 @@ export function Students() {
       <Card flush>
         <div className="flex flex-wrap items-center gap-2 px-5 py-4">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" className={`${inputClass} max-w-xs`} aria-label="Search students" />
-          <select value={course} onChange={(e) => setCourse(e.target.value)} className={`${inputClass} w-auto`} aria-label="Course">
-            <option value="all">All courses</option>
-            {COURSES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputClass} w-auto`} aria-label="Status">
-            {["all", "Active", "Stalled", "Not started", "Completed", "Access removed"].map((o) => (
-              <option key={o} value={o}>
-                {o === "all" ? "Any status" : o}
-              </option>
-            ))}
-          </select>
+          <Picker label="Course" value={course} onChange={setCourse} className={`${inputClass} w-auto min-w-[10rem]`} options={[{ value: "all", label: "All courses" }, ...COURSES.map((c) => ({ value: c.id, label: c.title }))]} />
+          <Picker label="Status" value={status} onChange={setStatus} className={`${inputClass} w-auto min-w-[9rem]`} options={["all", "Active", "Stalled", "Not started", "Completed", "Access removed"].map((o) => ({ value: o, label: o === "all" ? "Any status" : o }))} />
         </div>
         <div className={table.wrap}>
           <table className={table.table}>
@@ -551,11 +539,7 @@ export function CourseEditor() {
               className="flex flex-col gap-2 rounded-xl bg-[#f6f7fb] p-3 sm:flex-row"
             >
               <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New lesson title" className={inputClass} aria-label="New lesson title" />
-              <select value={kind} onChange={(e) => setKind(e.target.value)} className={`${inputClass} sm:w-32`} aria-label="Lesson type">
-                <option value="video">Video</option>
-                <option value="pdf">PDF</option>
-                <option value="quiz">Quiz</option>
-              </select>
+              <Picker label="Lesson type" value={kind} onChange={setKind} wrapperClassName="sm:w-32" options={[{ value: "video", label: "Video" }, { value: "pdf", label: "PDF" }, { value: "quiz", label: "Quiz" }]} />
               <button type="submit" className={btn.primary}>
                 Add
               </button>

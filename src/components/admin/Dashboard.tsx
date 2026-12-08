@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import Picker from "@/components/Picker";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ShopBadge, ShopSwitch, useAdminProducts, useAdminServices } from "@/components/admin/CatalogueForms";
 import { AdminIcon, type AdminIconName } from "@/components/admin/AdminIcons";
@@ -113,21 +114,14 @@ function FilterCard({
 
 function Dropdown<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <label className="relative">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="h-11 cursor-pointer appearance-none rounded-xl border border-ink/15 bg-paper pl-3.5 pr-9 text-sm text-ink outline-none transition-colors hover:border-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/15"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <AdminIcon name="chevron" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/45" />
-    </label>
+    <Picker
+      label={label}
+      value={value}
+      options={options}
+      onChange={(v) => onChange(v as T)}
+      wrapperClassName="flex-1 basis-[8rem] sm:flex-none sm:basis-auto"
+      className="h-11 w-full rounded-xl border border-ink/15 bg-paper px-3.5 text-sm text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/15 sm:min-w-[9.5rem]"
+    />
   );
 }
 
@@ -194,7 +188,7 @@ function ListBox({ title, icon, shown, total, filters, children, empty }: { titl
   return (
     <section className="rounded-2xl border border-ink/[0.08] bg-paper">
       <div className="flex flex-wrap items-center gap-3 px-5 pb-4 pt-5">
-        <h2 className="mr-auto flex items-center gap-2 font-display text-lg font-semibold text-ink">
+        <h2 className="mr-auto flex w-full items-center gap-2 font-display sm:w-auto text-lg font-semibold text-ink">
           <AdminIcon name={icon} className="h-5 w-5 text-ink/60" />
           {title}
           <span className="text-sm font-normal text-ink/45">
@@ -218,7 +212,7 @@ function ListBox({ title, icon, shown, total, filters, children, empty }: { titl
 
 const iconBtn = "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink/55 transition-colors hover:bg-ink/[0.05] hover:text-brand";
 const rowSelect =
-  "h-9 cursor-pointer rounded-lg border border-ink/15 bg-paper px-2 text-xs font-medium text-ink outline-none transition-colors hover:border-ink/30 focus:border-brand disabled:cursor-wait disabled:opacity-50";
+  "h-9 w-[9.5rem] rounded-lg border border-ink/15 bg-paper px-2.5 text-xs font-medium text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-brand disabled:cursor-wait";
 
 function ExportButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
   return (
@@ -518,17 +512,14 @@ function OrdersPanel() {
                           </button>
                         )}
                         {canUpdate && (
-                          <select
-                            aria-label={`Status of order ${o.id}`}
+                          <Picker
+                            label={`Status of order ${o.id}`}
                             value={o.status}
                             disabled={busy === o.id}
-                            onChange={(e) => void changeStatus(o, e.target.value as OrderStatus)}
+                            onChange={(v) => void changeStatus(o, v as OrderStatus)}
                             className={rowSelect}
-                          >
-                            {ORDER_STATUSES.filter((s) => s !== "Cancelled" || canCancel || o.status === "Cancelled").map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
+                            options={ORDER_STATUSES.filter((s) => s !== "Cancelled" || canCancel || o.status === "Cancelled")}
+                          />
                         )}
                       </div>
                     </td>
@@ -687,11 +678,7 @@ function BookingsPanel() {
                           <AdminIcon name="eye" className="h-[18px] w-[18px]" />
                         </Link>
                         {canUpdate && (
-                          <select aria-label={`Status of booking ${b.id}`} value={b.status} disabled={busy === b.id} onChange={(e) => void changeStatus(b, e.target.value as BookingStatus)} className={rowSelect}>
-                            {BOOKING_STATUSES.map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
+                          <Picker label={`Status of booking ${b.id}`} value={b.status} disabled={busy === b.id} onChange={(v) => void changeStatus(b, v as BookingStatus)} className={rowSelect} options={BOOKING_STATUSES} />
                         )}
                       </div>
                     </td>

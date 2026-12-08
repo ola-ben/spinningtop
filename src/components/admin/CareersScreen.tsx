@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useEffect, useState } from "react";
 import { confirmAction, toast } from "@/components/admin/Toast";
 import { Badge, Card, PageHeader, STATUS_TONE, SearchInput, Select, StatCard, grid, Toolbar, btn, table } from "@/components/admin/ui";
@@ -135,16 +136,14 @@ export default function CareersScreen() {
                   <td className={`${table.td} max-w-[14rem] whitespace-normal text-ink/70`}>{a.experience || "—"}</td>
                   <td className={table.td}>
                     <Badge tone={STATUS_TONE[a.status] ?? "grey"}>{a.status}</Badge>
-                    <select
+                    <Picker
+                      label={`Status for ${a.firstName} ${a.lastName}`}
                       value={a.status}
-                      onChange={(e) => void change(a, e.target.value as ApplicationStatus)}
-                      aria-label={`Change status for ${a.firstName} ${a.lastName}`}
-                      className="mt-1.5 block cursor-pointer rounded-lg border border-ink/15 bg-paper px-2 py-1 text-xs"
-                    >
-                      {APPLICATION_STATUSES.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
+                      onChange={(v) => void change(a, v as ApplicationStatus)}
+                      options={APPLICATION_STATUSES}
+                      wrapperClassName="mt-1.5"
+                      className={smallSelect}
+                    />
                   </td>
                   <td className={`${table.td} whitespace-nowrap text-right`}>
                     {a.cvPath ? (
@@ -170,3 +169,6 @@ export default function CareersScreen() {
     </div>
   );
 }
+
+const smallSelect =
+  "w-auto min-w-[8.5rem] rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-brand";

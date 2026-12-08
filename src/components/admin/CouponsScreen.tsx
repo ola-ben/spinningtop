@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import DatePicker from "@/components/DatePicker";
 import {
@@ -267,10 +268,15 @@ function CouponForm({ editing, onCancel, onSaved }: { editing: Coupon | null; on
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Type">
-            <select value={f.kind} onChange={(e) => set("kind", e.target.value as CouponKind)} className={`${inputClass} cursor-pointer`}>
-              <option value="percent">Percent off (%)</option>
-              <option value="fixed">Naira off (₦)</option>
-            </select>
+            <Picker
+              label="Type"
+              value={f.kind}
+              onChange={(v) => set("kind", v as CouponKind)}
+              options={[
+                { value: "percent", label: "Percent off (%)" },
+                { value: "fixed", label: "Naira off (₦)" },
+              ]}
+            />
           </Field>
           <Field label={f.kind === "percent" ? "Percent" : "Amount (₦)"}>
             <input value={f.amount || ""} onChange={(e) => set("amount", num(e.target.value))} inputMode="numeric" placeholder={f.kind === "percent" ? "10" : "2000"} className={inputClass} />
@@ -278,11 +284,16 @@ function CouponForm({ editing, onCancel, onSaved }: { editing: Coupon | null; on
         </div>
 
         <Field label="Applies to" hint="Coupons never take money off the delivery fee.">
-          <select value={f.appliesTo} onChange={(e) => set("appliesTo", e.target.value as CouponScope)} className={`${inputClass} cursor-pointer`}>
-            <option value="products">Shop products</option>
-            <option value="services">Services (booking form & point of sale)</option>
-            <option value="both">Products & services</option>
-          </select>
+          <Picker
+            label="Applies to"
+            value={f.appliesTo}
+            onChange={(v) => set("appliesTo", v as CouponScope)}
+            options={[
+              { value: "products", label: "Shop products" },
+              { value: "services", label: "Services", hint: "Booking form & point of sale" },
+              { value: "both", label: "Products & services" },
+            ]}
+          />
         </Field>
 
         <Field label="Minimum spend (₦, optional)" hint="On the products / services the coupon covers. Leave 0 for none.">

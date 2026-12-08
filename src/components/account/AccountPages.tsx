@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -795,18 +796,15 @@ export function AccountClose() {
         <p className="text-ink/70">
           Closing your account removes your profile, saved address and order history. This can&rsquo;t be undone.
         </p>
-        <label className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
           <span className="font-medium">Reason (optional)</span>
-          <select className={input} defaultValue="">
-            <option value="" disabled>
-              Choose a reason
-            </option>
-            <option>I don&rsquo;t use this account any more</option>
-            <option>I have another account</option>
-            <option>I get too many emails</option>
-            <option>Other</option>
-          </select>
-        </label>
+          <Picker
+            label="Reason for closing"
+            placeholder="Choose a reason"
+            className={`${input} hover:border-ink/30`}
+            options={["I don’t use this account any more", "I have another account", "I get too many emails", "Other"]}
+          />
+        </div>
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-red-600" />
           I understand my account and its data will be deleted.

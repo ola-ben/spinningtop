@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -374,25 +375,13 @@ function CourseForm({
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Category">
-              <select value={f.category} onChange={(e) => set("category", e.target.value)} className={inputClass}>
-                {[...new Set([...COURSE_CATEGORIES, f.category])].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
+              <Picker label="Category" value={f.category} onChange={(v) => set("category", v)} options={[...new Set([...COURSE_CATEGORIES, f.category])]} />
             </Field>
             <Field label="Level">
-              <select value={f.level} onChange={(e) => set("level", e.target.value as CourseInput["level"])} className={inputClass}>
-                {COURSE_LEVELS.map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
+              <Picker label="Level" value={f.level} onChange={(v) => set("level", v as CourseInput["level"])} options={COURSE_LEVELS} />
             </Field>
             <Field label="How it's taught">
-              <select value={f.format} onChange={(e) => set("format", e.target.value as CourseInput["format"])} className={inputClass}>
-                {COURSE_FORMATS.map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
+              <Picker label="How it's taught" value={f.format} onChange={(v) => set("format", v as CourseInput["format"])} options={COURSE_FORMATS} />
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -592,17 +581,14 @@ function EnquiriesCard({
                   <td className={table.td}>
                     <div className="flex items-center gap-2">
                       <Badge tone={ENQUIRY_TONE[e.status] ?? "grey"}>{e.status}</Badge>
-                      <select
-                        aria-label={`Status for ${e.name}`}
+                      <Picker
+                        label={`Status for ${e.name}`}
                         value={e.status}
                         disabled={busy === e.id}
-                        onChange={(ev) => void changeStatus(e, ev.target.value as EnquiryStatus)}
-                        className="cursor-pointer rounded-lg border border-ink/15 bg-paper px-2 py-1 text-xs text-ink disabled:opacity-50"
-                      >
-                        {ENQUIRY_STATUSES.map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </select>
+                        onChange={(v) => void changeStatus(e, v as EnquiryStatus)}
+                        options={ENQUIRY_STATUSES}
+                        className={smallSelect}
+                      />
                     </div>
                   </td>
                   <td className={`${table.td} whitespace-nowrap text-right`}>
@@ -636,3 +622,6 @@ function EnquiriesCard({
     </Card>
   );
 }
+
+const smallSelect =
+  "w-auto min-w-[8.5rem] rounded-lg border border-ink/15 bg-paper px-2.5 py-1.5 text-xs font-medium text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-brand";

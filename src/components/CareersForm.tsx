@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Busy from "@/components/Busy";
 import { CV_ACCEPT, DEPARTMENTS, checkCv, submitApplication } from "@/lib/careers";
@@ -102,14 +103,7 @@ export default function CareersForm() {
         <textarea name="address" rows={4} maxLength={500} autoComplete="street-address" className={`${input} resize-none`} />
       </Field>
       <Field label="Department">
-        <select name="department" defaultValue="" className={`${input} cursor-pointer`}>
-          <option value="">Select an option</option>
-          {DEPARTMENTS.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        <Picker name="department" label="Department" placeholder="Select an option" className={`${input} hover:border-ink/30`} options={DEPARTMENTS} />
       </Field>
       <Field label="Experience">
         <input name="experience" maxLength={200} placeholder="e.g. 3 years in dry cleaning" className={input} />

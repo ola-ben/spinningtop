@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -421,16 +422,10 @@ export default function PosScreen() {
               </div>
             </div>
 
-            <label className="block">
+            <div>
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/55">Outlet</span>
-              <select value={outlet} onChange={(e) => setOutlet(e.target.value)} className={`${inputClass} cursor-pointer`}>
-                {BRANCHES.map((b) => (
-                  <option key={b.id} value={b.name}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Picker label="Outlet" value={outlet} onChange={setOutlet} options={BRANCHES.map((b) => b.name)} />
+            </div>
 
             <details className="rounded-xl border border-ink/10 px-3 py-2">
               <summary className="cursor-pointer text-sm font-semibold text-ink/75">Customer details (optional)</summary>

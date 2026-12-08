@@ -1,5 +1,6 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -230,41 +231,31 @@ export default function CheckoutView({ products: initial }: { products: Product[
             </div>
 
             <Field label={fulfilment === "pickup" ? "Pickup outlet" : "Deliver from"} className="mt-4">
-              <select
+              <Picker
                 name="outlet"
+                label={fulfilment === "pickup" ? "Pickup outlet" : "Deliver from"}
                 value={outlet}
-                onChange={(e) => {
-                  setOutlet(e.target.value);
+                onChange={(v) => {
+                  setOutlet(v);
                   setZoneId(""); // fees differ per outlet: choose the area again
                 }}
-                className={`${input} cursor-pointer`}
-              >
-                {BRANCHES.map((b) => (
-                  <option key={b.id} value={b.name}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                className={`${input} hover:border-ink/30`}
+                options={BRANCHES.map((b) => b.name)}
+              />
             </Field>
             {fulfilment === "delivery" && (
               <>
                 <Field label="Delivery area" className="mt-4">
-                  <select
+                  <Picker
                     name="zone"
+                    label="Delivery area"
                     value={zoneId}
-                    onChange={(e) => setZoneId(e.target.value)}
+                    onChange={setZoneId}
                     disabled={zonesLoading}
-                    className={`${input} cursor-pointer disabled:cursor-wait`}
-                  >
-                    <option value="" disabled>
-                      {zonesLoading ? "Loading areas" : areas.length ? "Choose your area" : `No delivery areas from ${outlet} yet — choose pickup or the other outlet`}
-                    </option>
-                    {areas.map((z) => (
-                      <option key={z.id} value={z.id}>
-                        {z.area} — {formatNaira(feeFor(z, outlet) ?? 0)}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder={zonesLoading ? "Loading areas" : areas.length ? "Choose your area" : `No delivery areas from ${outlet} yet — choose pickup or the other outlet`}
+                    className={`${input} hover:border-ink/30`}
+                    options={areas.map((z) => ({ value: z.id, label: z.area, hint: formatNaira(feeFor(z, outlet) ?? 0) }))}
+                  />
                 </Field>
                 <p className="mt-1.5 text-xs text-ink/50">Area not listed? Choose pickup, or WhatsApp us and we&rsquo;ll help.</p>
                 <Field label="Delivery address" className="mt-4">

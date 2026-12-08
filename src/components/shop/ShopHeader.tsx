@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAREERS_LINK, PHONE_DISPLAY, PHONE_E164, QUOTE_LINK, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/SocialIcon";
+import MenuSheet, { inSheet } from "@/components/MenuSheet";
 import {
   CartIcon,
   ChevronDownIcon,
@@ -52,7 +53,7 @@ export default function ShopHeader({ query, onQuery, products, cartCount, onOpen
   useEffect(() => {
     if (!openMenu) return;
     const onDown = (e: MouseEvent) => {
-      if (barRef.current && !barRef.current.contains(e.target as Node)) setOpenMenu(null);
+      if (barRef.current && !barRef.current.contains(e.target as Node) && !inSheet(e.target)) setOpenMenu(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenMenu(null);
@@ -397,12 +398,9 @@ function Dropdown({
         <ChevronDownIcon className={`hidden h-4 w-4 transition-transform lg:block ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div
-          id={panelId}
-          className="absolute right-0 top-full z-10 mt-2 w-72 border border-ink/10 bg-paper p-5 shadow-xl shadow-ink/10"
-        >
+        <MenuSheet id={panelId} title={label} onClose={onToggle} panelClassName="absolute right-0 top-full z-10 mt-2 w-72 border border-ink/10 bg-paper p-5 shadow-xl shadow-ink/10">
           {children}
-        </div>
+        </MenuSheet>
       )}
     </div>
   );

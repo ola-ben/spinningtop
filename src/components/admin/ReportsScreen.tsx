@@ -1,12 +1,13 @@
 "use client";
 
+import Picker from "@/components/Picker";
 import { useEffect, useMemo, useState } from "react";
 import { downloadCsv } from "@/lib/csv";
 import { paymentLabel } from "@/lib/pos";
 import { formatOrderDate } from "@/lib/order-data";
 import { isOffline, isSale, loadReportOrders, periodFor, periodOptions, type ReportOrder } from "@/lib/reports";
 import { formatNaira } from "@/lib/shop-data";
-import { Badge, Card, PageHeader, STATUS_TONE, StatCard, grid, btn, inputClass, table } from "./ui";
+import { Badge, Card, PageHeader, STATUS_TONE, StatCard, grid, btn, pill, table } from "./ui";
 
 /* Admin → Reports: sales for the last 7 / 30 days or a month, online vs walk-in
    (Point of sale), with CSV export and print / save as PDF. */
@@ -136,36 +137,35 @@ export default function ReportsScreen() {
         description={`Sales ${period.label.toLowerCase()} — online orders and walk-in (front desk) sales together.`}
         actions={
           <div className="no-print flex flex-wrap items-center gap-2">
-            <select value={key} onChange={(e) => setKey(e.target.value)} aria-label="Report period" className={`${inputClass.replace("w-full ", "").replace("rounded-xl", "rounded-full")} w-auto cursor-pointer pr-8`}>
-              {options.map((o) => (
-                <option key={o.key} value={o.key}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <details className="relative">
-              <summary className={`${btn.primary} list-none`}>Generate report ▾</summary>
-              <div className="absolute right-0 z-20 mt-2 flex w-60 flex-col rounded-xl border border-ink/10 bg-paper p-1.5 shadow-xl">
-                {[
-                  { label: "Daily sales (CSV)", run: exportDaily },
-                  { label: "All orders (CSV)", run: exportOrders },
-                  { label: "Products sold (CSV)", run: exportProducts },
-                  { label: "PDF report with logo (print / save)", run: printReport },
-                  {
-                    label: "Everything — all 3 CSVs",
-                    run: () => {
-                      exportDaily();
-                      setTimeout(exportOrders, 400);
-                      setTimeout(exportProducts, 800);
-                    },
+            <Picker label="Report period" value={key} onChange={setKey} options={options.map((o) => ({ value: o.key, label: o.label }))} className={pill} />
+<Picker
+              menu
+              label="Generate report"
+              placeholder="Generate report"
+              disabled={loading}
+              className={btn.primary}
+              onChange={(k) => {
+                const run: Record<string, () => void> = {
+                  daily: exportDaily,
+                  orders: exportOrders,
+                  products: exportProducts,
+                  pdf: printReport,
+                  all: () => {
+                    exportDaily();
+                    setTimeout(exportOrders, 400);
+                    setTimeout(exportProducts, 800);
                   },
-                ].map((a) => (
-                  <button key={a.label} type="button" disabled={loading} onClick={a.run} className="cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-tint disabled:opacity-50">
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            </details>
+                };
+                run[k]?.();
+              }}
+              options={[
+                { value: "daily", label: "Daily sales", hint: "CSV · one row per day" },
+                { value: "orders", label: "All orders", hint: "CSV · orders in this period" },
+                { value: "products", label: "Products sold", hint: "CSV · quantity and sales per item" },
+                { value: "pdf", label: "PDF report with logo", hint: "Print or save as PDF" },
+                { value: "all", label: "Everything", hint: "All 3 CSV files" },
+              ]}
+            />
           </div>
         }
       />

@@ -1,4 +1,5 @@
 import type { ChangeEvent, ReactNode } from "react";
+import Picker from "@/components/Picker";
 import { AdminIcon, type AdminIconName } from "./AdminIcons";
 
 /* Admin UI kit — plain, server-safe building blocks shared by every tab.
@@ -174,6 +175,10 @@ export const btn = {
 export const inputClass =
   "w-full rounded-xl border border-ink/15 bg-paper px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink/40 focus:border-brand focus:ring-2 focus:ring-brand/15";
 
+/** Rounded filter dropdown that sizes to its text (for toolbars). */
+export const pill =
+  "w-auto min-w-[8.5rem] rounded-full border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/15";
+
 export function Field({
   label,
   hint,
@@ -271,18 +276,13 @@ export function Select({
   onChange?: (v: string) => void;
 }) {
   return (
-    <select
-      aria-label={label}
-      {...(onChange
-        ? { value: value ?? options[0], onChange: (e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value) }
-        : { defaultValue })}
+    <Picker
+      label={label}
+      options={options}
+      {...(onChange ? { value: value ?? options[0], onChange } : { defaultValue: defaultValue ?? options[0] })}
       // Same look as inputs, but sized to its content so filters sit in a row.
-      className={`${inputClass.replace("w-full ", "").replace("rounded-xl", "rounded-full")} w-auto cursor-pointer pr-8`}
-    >
-      {options.map((o) => (
-        <option key={o}>{o}</option>
-      ))}
-    </select>
+      className={pill}
+    />
   );
 }
 

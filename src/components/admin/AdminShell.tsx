@@ -13,6 +13,7 @@ import { ADMIN_NAV, isActive, type NavItem } from "./admin-nav";
 import { SearchPalette, SearchTrigger, useSearchShortcut } from "./AdminSearch";
 import { PageGate } from "./AdminGuard";
 import { AdminToaster } from "./Toast";
+import AdminTooltip from "./Tooltip";
 import NotificationBell from "./NotificationBell";
 
 export { ADMIN_NAV } from "./admin-nav";
@@ -113,7 +114,7 @@ function NavLink({
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         aria-label={folded ? item.label : undefined}
-        title={folded ? item.label : undefined}
+        data-tip={folded ? item.label : undefined}
         className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sm transition-colors ${folded ? "justify-center px-0" : "px-3"} ${
           active ? "bg-brand/[0.08] font-semibold text-brand" : "font-medium text-ink/70 hover:bg-[#f5f6fa] hover:text-ink"
         }`}
@@ -152,16 +153,16 @@ function AccountBox({ onNavigate, folded = false }: { onNavigate?: () => void; f
       <div className="mt-6 flex flex-col items-center gap-1.5 border-t border-ink/[0.07] pt-4">
         <Link
           href="/admin/profile"
-          title={email || "My profile"}
+          data-tip={email || "My profile"}
           aria-label="My profile"
           className="mb-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-paper ring-offset-2 hover:ring-2 hover:ring-brand/30"
         >
           {initials(email || "st")}
         </Link>
-        <Link href="/" target="_blank" title="View website" aria-label="View website" className="grid h-10 w-10 place-items-center rounded-xl text-ink/55 hover:bg-[#f5f6fa] hover:text-ink">
+        <Link href="/" target="_blank" data-tip="View website" aria-label="View website" className="grid h-10 w-10 place-items-center rounded-xl text-ink/55 hover:bg-[#f5f6fa] hover:text-ink">
           <AdminIcon name="external" className="h-5 w-5" />
         </Link>
-        <button type="button" onClick={logOut} title="Log out" aria-label="Log out" className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-red-600 hover:bg-red-50">
+        <button type="button" onClick={logOut} data-tip="Log out" aria-label="Log out" className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-red-600 hover:bg-red-50">
           <AdminIcon name="logout" className="h-5 w-5" />
         </button>
       </div>
@@ -311,6 +312,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="admin-shell min-h-screen bg-[#f5f6fa] text-ink">
       <AdminToaster />
+      <AdminTooltip />
       {searchOpen && <SearchPalette onClose={() => setSearchOpen(false)} />}
 
       {/* Desktop sidebar */}
@@ -331,7 +333,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           type="button"
           onClick={toggleFold}
           aria-label={folded ? "Show full menu" : "Fold menu to icons"}
-          title={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
+          data-tip={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
           className="absolute -right-3.5 top-[21px] z-10 grid h-7 w-7 cursor-pointer place-items-center rounded-full border border-ink/10 bg-paper text-ink/55 shadow-sm transition-colors hover:border-brand/40 hover:text-brand"
         >
           <AdminIcon name="chevron" className={`h-4 w-4 transition-transform ${folded ? "-rotate-90" : "rotate-90"}`} />
@@ -387,7 +389,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={toggleFold}
               aria-label={folded ? "Show full menu" : "Fold menu to icons"}
-              title={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
+              data-tip={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
               aria-pressed={folded}
               className="hidden h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl text-ink/60 transition-colors hover:bg-ink/[0.05] hover:text-brand lg:grid"
             >
@@ -410,7 +412,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               <Link
                 href="/admin/guide"
                 aria-label="Admin guide"
-                title="Admin guide"
+                data-tip="Admin guide"
                 className="hidden h-10 w-10 place-items-center rounded-full text-ink/65 transition-colors hover:bg-ink/[0.05] hover:text-ink sm:grid"
               >
                 <AdminIcon name="help" className="h-5 w-5" />
