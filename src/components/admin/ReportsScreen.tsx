@@ -6,7 +6,7 @@ import { paymentLabel } from "@/lib/pos";
 import { formatOrderDate } from "@/lib/order-data";
 import { isOffline, isSale, loadReportOrders, periodFor, periodOptions, type ReportOrder } from "@/lib/reports";
 import { formatNaira } from "@/lib/shop-data";
-import { Badge, Card, PageHeader, STATUS_TONE, StatCard, btn, inputClass, table } from "./ui";
+import { Badge, Card, PageHeader, STATUS_TONE, StatCard, grid, btn, inputClass, table } from "./ui";
 
 /* Admin → Reports: sales for the last 7 / 30 days or a month, online vs walk-in
    (Point of sale), with CSV export and print / save as PDF. */
@@ -176,7 +176,7 @@ export default function ReportsScreen() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
+      <div className={grid.stats}>
         <StatCard label="Total sales" value={loading ? "…" : formatNaira(totalSales)} icon="orders" />
         <StatCard label="Paid orders" value={loading ? "…" : String(sales.length)} />
         <StatCard label="Online sales" value={loading ? "…" : formatNaira(sum(online))} />

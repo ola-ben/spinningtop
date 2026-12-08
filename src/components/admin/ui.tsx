@@ -5,6 +5,15 @@ import { AdminIcon, type AdminIconName } from "./AdminIcons";
    Inputs are uncontrolled (defaultValue) so screens work as designs now and
    can be wired to forms / server actions when the backend lands. */
 
+/* Auto layouts: boxes fill the row and wrap by themselves on smaller screens
+   (2 per row on phones, as many as fit on wide screens) — no fixed column counts. */
+export const grid = {
+  /** Number tiles (StatCard). */
+  stats: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 lg:gap-4",
+  /** Cards side by side when there's room, stacked when there isn't. */
+  cards: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-5 lg:gap-6",
+};
+
 export function PageHeader({
   title,
   description,
@@ -42,7 +51,7 @@ export function Card({
   flush?: boolean;
 }) {
   return (
-    <section className={`rounded-2xl bg-paper shadow-sm ${className}`}>
+    <section className={`rounded-2xl bg-paper shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-1 ring-ink/[0.06] ${className}`}>
       {(title || actions) && (
         <div className={`flex flex-wrap items-center justify-between gap-3 px-5 pt-5 ${flush ? "pb-4" : "pb-0"}`}>
           <div className="min-w-0">
@@ -79,17 +88,17 @@ export function StatCard({
 }) {
   const hintColor = tone === "good" ? "text-emerald-700" : tone === "warn" ? "text-amber-700" : "text-ink/50";
   return (
-    <div className="flex flex-col rounded-2xl bg-paper p-5 shadow-sm">
+    <div className="flex flex-col rounded-2xl bg-paper p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-1 ring-ink/[0.06] sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-ink/65">{label}</p>
+        <p className="text-[13px] font-medium text-ink/60 sm:text-sm">{label}</p>
         {icon && (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 text-ink/70">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/[0.07] text-brand">
             <AdminIcon name={icon} className="h-5 w-5" />
           </span>
         )}
       </div>
       <div className={`flex flex-wrap items-center gap-2 ${icon ? "mt-1" : "mt-3"}`}>
-        <p className="font-display text-[1.75rem] font-semibold leading-none tabular-nums tracking-tight sm:text-[2rem]">{value}</p>
+        <p className="font-display text-[1.5rem] font-semibold leading-none tabular-nums tracking-tight sm:text-[1.85rem]">{value}</p>
         {change && (
           <span className="rounded-md bg-ink/[0.05] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-ink/55">{change}</span>
         )}

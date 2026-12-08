@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ShopBadge, ShopSwitch, useAdminProducts } from "@/components/admin/CatalogueForms";
 import { AdminIcon } from "@/components/admin/AdminIcons";
-import { Badge, Card, STATUS_TONE, SearchInput, StatCard, btn, table } from "@/components/admin/ui";
+import { Badge, Card, STATUS_TONE, SearchInput, Select, StatCard, grid, btn, table } from "@/components/admin/ui";
 import { useAdminOrders } from "@/lib/admin-orders";
 import { useAdminBookings } from "@/lib/admin-bookings";
 import { formatOrderDate, orderCount, type Order } from "@/lib/order-data";
@@ -147,7 +148,7 @@ export default function Dashboard({ initialProducts, initialShopOn }: { initialP
 
       {/* Key numbers */}
       {stats > 0 && (
-        <div className={`grid grid-cols-2 gap-3 xl:gap-5 ${stats >= 4 ? "xl:grid-cols-4" : stats === 3 ? "xl:grid-cols-3" : ""}`}>
+        <div className={grid.stats}>
           {seeSales && <StatCard label="Total sales" icon="wallet" value={formatNaira(revenue)} change="0%" sub="Last week: ₦0" />}
           {seeOrders && (
             <StatCard label="Orders" icon="orders" value={String(orders.length)} change="0%" sub={`${openOrders.length} open to confirm`} />
@@ -245,72 +246,8 @@ export default function Dashboard({ initialProducts, initialShopOn }: { initialP
         </div>
       )}
 
-      {/* Recent orders */}
-      {seeOrders && (
-        <Card
-          title="Recent orders"
-          flush
-          actions={
-            <>
-              <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-                <SearchInput placeholder="Search" />
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 text-sm font-medium text-ink/75">
-                <AdminIcon name="sort" className="h-4 w-4" />
-                Sort by
-                <AdminIcon name="chevron" className="h-3.5 w-3.5" />
-              </span>
-            </>
-          }
-        >
-          <div className={table.wrap}>
-            <table className={table.table}>
-              <thead>
-                <tr>
-                  <th className={`${table.th} w-10`}>
-                    <input type="checkbox" aria-label="Select all orders" className="h-4 w-4 accent-[var(--color-brand)]" />
-                  </th>
-                  <th className={table.th}>Order ID</th>
-                  <th className={table.th}>Date</th>
-                  <th className={table.th}>Customer</th>
-                  <th className={table.th}>Channel</th>
-                  <th className={table.th}>Status</th>
-                  <th className={table.th}>Items</th>
-                  <th className={table.th}>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.slice(0, 6).map((o) => (
-                  <tr key={o.id} className={table.row}>
-                    <td className={table.td}>
-                      <input type="checkbox" aria-label={`Select ${o.id}`} className="h-4 w-4 accent-[var(--color-brand)]" />
-                    </td>
-                    <td className={`${table.td} font-medium`}>#{o.id}</td>
-                    <td className={`${table.td} text-ink/60`}>{formatOrderDate(o.createdAt)}</td>
-                    <td className={table.td}>{o.customerName}</td>
-                    <td className={`${table.td} text-ink/60`}>{o.channel}</td>
-                    <td className={table.td}>
-                      <Badge tone={STATUS_TONE[o.status] ?? "grey"}>{o.status}</Badge>
-                    </td>
-                    <td className={`${table.td} text-ink/60`}>{orderCount(o)} items</td>
-                    <td className={`${table.td} font-medium tabular-nums`}>{formatNaira(o.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {/* Empty state sits outside the table so it stays centred on phones */}
-            {orders.length === 0 && (
-              <div className="px-4 py-12 text-center">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f3f4f6] text-ink/45">
-                  <AdminIcon name="orders" className="h-6 w-6" />
-                </span>
-                <p className="mt-3 text-sm font-medium">No orders yet</p>
-                <p className="mt-0.5 text-xs text-ink/50">Orders placed on the website will show here.</p>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
+      {/* Recent orders — search and sort work on the latest 50 orders */}
+      {seeOrders && <RecentOrders orders={orders} />}
 
       {stats === 0 && !seeShop && (
         <Card title={`Welcome`}>
@@ -318,5 +255,104 @@ export default function Dashboard({ initialProducts, initialShopOn }: { initialP
         </Card>
       )}
     </div>
+  );
+}
+
+type Sort = "Newest" | "Oldest" | "Highest total" | "Lowest total";
+const SORTS: Sort[] = ["Newest", "Oldest", "Highest total", "Lowest total"];
+
+function RecentOrders({ orders }: { orders: Order[] }) {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>("Newest");
+  const q = query.trim().toLowerCase();
+  const d = q.replace(/D/g, "");
+  const list = orders
+    .slice(0, 50)
+    .filter(
+      (o) =>
+        !q ||
+        `${o.id} ${o.customerName} ${o.email} ${o.channel} ${o.status}`.toLowerCase().includes(q) ||
+        (d.length >= 4 && o.phone.replace(/D/g, "").includes(d)),
+    )
+    .sort((x, y) =>
+      sort === "Newest"
+        ? y.createdAt.localeCompare(x.createdAt)
+        : sort === "Oldest"
+          ? x.createdAt.localeCompare(y.createdAt)
+          : sort === "Highest total"
+            ? y.total - x.total
+            : x.total - y.total,
+    );
+  const shown = list.slice(0, 8);
+
+  return (
+    <Card
+      title="Recent orders"
+      description={q ? `${list.length} match${list.length === 1 ? "" : "es"}` : "Click an order to open it."}
+      flush
+      actions={
+        <>
+          <div className="min-w-0 flex-1 sm:w-60 sm:flex-none">
+            <SearchInput placeholder="Search name, order no., phone" value={query} onChange={setQuery} />
+          </div>
+          <Select label="Sort orders" options={SORTS} value={sort} onChange={(v) => setSort(v as Sort)} />
+        </>
+      }
+    >
+      <div className={table.wrap}>
+        <table className={table.table}>
+          <thead>
+            <tr>
+              <th className={table.th}>Order ID</th>
+              <th className={table.th}>Date</th>
+              <th className={table.th}>Customer</th>
+              <th className={table.th}>Channel</th>
+              <th className={table.th}>Status</th>
+              <th className={table.th}>Items</th>
+              <th className={`${table.th} text-right`}>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((o) => {
+              const href = `/admin/orders/?q=${encodeURIComponent(o.id)}&open=${encodeURIComponent(o.id)}`;
+              return (
+                <tr key={o.id} className={table.row}>
+                  <td className={`${table.td} font-medium`}>
+                    <Link href={href} className="text-brand hover:underline">
+                      #{o.id}
+                    </Link>
+                  </td>
+                  <td className={`${table.td} text-ink/60`}>{formatOrderDate(o.createdAt)}</td>
+                  <td className={table.td}>{o.customerName}</td>
+                  <td className={`${table.td} text-ink/60`}>{o.channel}</td>
+                  <td className={table.td}>
+                    <Badge tone={STATUS_TONE[o.status] ?? "grey"}>{o.status}</Badge>
+                  </td>
+                  <td className={`${table.td} text-ink/60`}>{orderCount(o)} items</td>
+                  <td className={`${table.td} text-right font-medium tabular-nums`}>{formatNaira(o.total)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {/* Empty state sits outside the table so it stays centred on phones */}
+        {shown.length === 0 && (
+          <div className="px-4 py-12 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#f5f6fa] text-ink/45">
+              <AdminIcon name={q ? "search" : "orders"} className="h-6 w-6" />
+            </span>
+            <p className="mt-3 text-sm font-medium">{q ? "No orders match your search" : "No orders yet"}</p>
+            <p className="mt-0.5 text-xs text-ink/50">{q ? "Try a name, an order number or a phone number." : "Orders placed on the website will show here."}</p>
+          </div>
+        )}
+        {orders.length > 0 && (
+          <div className="px-2 pt-3 text-right">
+            <Link href="/admin/orders" className={btn.ghost}>
+              All orders →
+            </Link>
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }

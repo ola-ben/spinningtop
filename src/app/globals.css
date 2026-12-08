@@ -188,3 +188,22 @@ body[data-menu="open"] .floating-actions {
     transform: translateY(0) scale(1);
   }
 }
+
+/* Admin notifications: time-left bar and dialog backdrop. */
+@keyframes toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

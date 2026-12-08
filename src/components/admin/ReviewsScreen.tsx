@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdminProducts } from "@/components/admin/CatalogueForms";
-import { toast } from "@/components/admin/Toast";
-import { Badge, Card, PageHeader, STATUS_TONE, SearchInput, Select, StatCard, Toolbar, btn, table } from "@/components/admin/ui";
+import { confirmAction, toast } from "@/components/admin/Toast";
+import { Badge, Card, PageHeader, STATUS_TONE, SearchInput, Select, StatCard, grid, Toolbar, btn, table } from "@/components/admin/ui";
 import { formatDate } from "@/lib/admin-demo";
 import { REVIEW_STATUSES, deleteReview, listReviews, setReviewStatus, type Review, type ReviewStatus } from "@/lib/reviews";
 
@@ -73,7 +73,7 @@ export default function ReviewsScreen() {
   }
 
   async function remove(r: Review) {
-    if (!window.confirm(`Delete this review from ${r.customerName || "the customer"}? This can't be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete this review from ${r.customerName || "the customer"}?`, message: "This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(r.id);
     const err = await deleteReview(r.id);
     setBusy(null);
@@ -92,7 +92,7 @@ export default function ReviewsScreen() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className={grid.stats}>
         <StatCard label="Awaiting approval" value={String(count("Pending"))} icon="reviews" />
         <StatCard label="Published" value={String(count("Published"))} />
         <StatCard label="Hidden" value={String(count("Hidden"))} />

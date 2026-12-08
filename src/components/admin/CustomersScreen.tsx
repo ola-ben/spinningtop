@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAdminBookings } from "@/lib/admin-bookings";
 import { useAdminOrders } from "@/lib/admin-orders";
 import { formatNaira } from "@/lib/shop-data";
 import { markCustomersSeen, readSeen, useAdminCustomers, type AdminCustomer } from "@/lib/admin-customers";
-import { Badge, Card, PageHeader, StatCard, Toolbar, btn, inputClass, table } from "./ui";
+import { Badge, Card, PageHeader, StatCard, grid, Toolbar, btn, inputClass, table } from "./ui";
 import Busy from "@/components/Busy";
 import { downloadCsv, today } from "@/lib/csv";
 
@@ -42,12 +43,18 @@ const phoneKey = (p: string) => {
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-export default function CustomersScreen() {
+/** Customers page: reads ?q= from the admin search (top bar). */
+export function CustomersFromUrl() {
+  const q = useSearchParams().get("q") ?? "";
+  return <CustomersScreen key={q} initialQuery={q} />;
+}
+
+export default function CustomersScreen({ initialQuery = "" }: { initialQuery?: string } = {}) {
   const { customers: accounts, loading: accountsLoading, error, reload } = useAdminCustomers();
   const { bookings, loading: bookingsLoading, reload: reloadBookings } = useAdminBookings();
   const { orders, loading: ordersLoading, reload: reloadOrders } = useAdminOrders();
   const loading = accountsLoading || bookingsLoading || ordersLoading;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   // Who counts as "new" is fixed when the page opens, so the labels stay put while you look.
   const [newSince] = useState(() => readSeen());
   const [openedAt] = useState(() => Date.now());
@@ -190,7 +197,7 @@ export default function CustomersScreen() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
+      <div className={grid.stats}>
         <StatCard
           label="Total customers"
           icon="customers"

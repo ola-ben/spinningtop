@@ -16,7 +16,7 @@ import {
 } from "@/lib/coupons";
 import { formatNaira } from "@/lib/shop-data";
 import Busy from "@/components/Busy";
-import { toast } from "./Toast";
+import { confirmAction, toast } from "./Toast";
 import { Badge, Card, Field, PageHeader, btn, inputClass, table } from "./ui";
 
 /* /admin/coupons — discount codes. Create them here and switch them on or off:
@@ -90,7 +90,7 @@ export default function CouponsScreen() {
   }
 
   async function remove(c: Coupon) {
-    if (!window.confirm(`Delete coupon ${c.code}? Orders that used it keep their discount.`)) return;
+    if (!(await confirmAction({ title: `Delete coupon ${c.code}?`, message: "Orders that used it keep their discount.", confirmLabel: "Delete coupon", danger: true }))) return;
     setBusyId(c.id);
     const err = await deleteCoupon(c.id);
     await reload();

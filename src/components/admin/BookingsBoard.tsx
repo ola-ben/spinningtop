@@ -30,11 +30,11 @@ const toWhatsApp = (phone: string) => {
 
 /* Bookings: status tabs → table → slide-over to contact the customer,
    update status and keep notes. Live from Supabase (supabase/bookings.sql). */
-export default function BookingsBoard() {
+export default function BookingsBoard({ initialQuery = "", initialOpen = null }: { initialQuery?: string; initialOpen?: string | null } = {}) {
   const { bookings, loading, error, reload } = useAdminBookings();
   const [status, setStatus] = useState<BookingStatus | "All">("All");
-  const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedId, setSelectedId] = useState<string | null>(initialOpen);
   // Rows clicked on this device are marked "opened"; the filter shows opened / not opened.
   const { opened, markOpened } = useOpened("bookings", bookings, reload, (m) => toast(m, false));
   const [openedFilter, setOpenedFilter] = useState<OpenedFilter>("All");

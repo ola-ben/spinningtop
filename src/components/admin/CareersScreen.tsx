@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { toast } from "@/components/admin/Toast";
-import { Badge, Card, PageHeader, STATUS_TONE, SearchInput, Select, StatCard, Toolbar, btn, table } from "@/components/admin/ui";
+import { confirmAction, toast } from "@/components/admin/Toast";
+import { Badge, Card, PageHeader, STATUS_TONE, SearchInput, Select, StatCard, grid, Toolbar, btn, table } from "@/components/admin/ui";
 import { formatOrderDate } from "@/lib/order-data";
 import {
   APPLICATION_STATUSES,
@@ -69,7 +69,7 @@ export default function CareersScreen() {
   }
 
   async function remove(a: Application) {
-    if (!window.confirm(`Delete the application from ${a.firstName} ${a.lastName} and their CV? This can't be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete ${a.firstName} ${a.lastName}'s application?`, message: "Their CV is deleted too. This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(a.id);
     const err = await deleteApplication(a);
     setBusy(null);
@@ -87,7 +87,7 @@ export default function CareersScreen() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className={grid.stats}>
         <StatCard label="New" value={String(count("New"))} icon="customers" />
         <StatCard label="Reviewed" value={String(count("Reviewed"))} />
         <StatCard label="Shortlisted" value={String(count("Shortlisted"))} />

@@ -20,7 +20,7 @@ import type { ServiceIconName } from "@/components/ServiceIcon";
 import type { AdminProduct, AdminService } from "@/lib/catalogue-rows";
 import type { Product } from "@/lib/shop-data";
 import { Badge, Card, Field, PageHeader, SettingRow, btn, inputClass } from "./ui";
-import { toast } from "./Toast";
+import { confirmAction, toast } from "./Toast";
 import Busy from "@/components/Busy";
 
 /* Admin forms, lists and switches for products, services and the shop
@@ -547,8 +547,8 @@ export function DeleteButton({
     <button
       type="button"
       disabled={pending}
-      onClick={() => {
-        if (!window.confirm(`Delete “${item.name}”? This can't be undone. To hide it instead, save it as a draft.`)) return;
+      onClick={async () => {
+        if (!(await confirmAction({ title: `Delete “${item.name}”?`, message: "This can't be undone. To hide it instead, save it as a draft.", confirmLabel: "Delete", danger: true }))) return;
         start(async () => {
           try {
             await (kind === "product" ? deleteProduct(item as AdminProduct) : deleteService(item as AdminService));

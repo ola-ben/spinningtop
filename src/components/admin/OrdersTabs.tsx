@@ -15,6 +15,8 @@ export default function OrdersTabs() {
   const router = useRouter();
   const pathname = usePathname();
   const view = params.get("view") === "bookings" ? "bookings" : "products";
+  const q = params.get("q") ?? "";
+  const openId = params.get("open");
   const { unseen: newOrders, orders, loading: ordersLoading } = useAdminOrders();
   const { unseen: newBookings, bookings, loading: bookingsLoading } = useAdminBookings();
 
@@ -56,7 +58,12 @@ export default function OrdersTabs() {
           );
         })}
       </div>
-      {view === "bookings" ? <BookingsBoard /> : <OrdersBoard />}
+      {/* ?q= and ?open= come from the admin search (top bar). */}
+      {view === "bookings" ? (
+        <BookingsBoard key={`b-${q}-${openId}`} initialQuery={q} initialOpen={openId} />
+      ) : (
+        <OrdersBoard key={`o-${q}-${openId}`} initialQuery={q} initialOpen={openId} />
+      )}
     </>
   );
 }

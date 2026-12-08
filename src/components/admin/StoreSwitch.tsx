@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { setStoreSetting, useStoreSettings, type StoreSettings } from "@/lib/store-settings";
-import { toast } from "./Toast";
+import { confirmAction, toast } from "./Toast";
 
 type Key = keyof StoreSettings;
 
@@ -16,7 +16,7 @@ export function StoreSwitch({ setting, label, confirmOn, confirmOff }: { setting
   async function flip() {
     const next = !on;
     const ask = next ? confirmOn : confirmOff;
-    if (ask && !window.confirm(ask)) return;
+    if (ask && !(await confirmAction({ title: `Turn ${next ? "on" : "off"} ${label.toLowerCase()}?`, message: ask, confirmLabel: next ? "Turn on" : "Turn off", danger: !next }))) return;
     setError("");
     setPending(next);
     try {
@@ -58,14 +58,17 @@ export function MaintenanceButton() {
 
   async function flip() {
     const next = !maintenance;
-    if (
-      !window.confirm(
-        next
-          ? "Turn on maintenance mode? Every page of the website will show “We'll be back soon” until you turn it off. The admin keeps working."
-          : "Turn off maintenance mode and show the website again?",
-      )
-    )
-      return;
+    const ok = await confirmAction(
+      next
+        ? {
+            title: "Turn on maintenance mode?",
+            message: "Every page of the website will show “We'll be back soon” until you turn it off. The admin keeps working.",
+            confirmLabel: "Turn on",
+            danger: true,
+          }
+        : { title: "Turn off maintenance mode?", message: "The website will show again to everyone.", confirmLabel: "Show website" },
+    );
+    if (!ok) return;
     setBusy(true);
     try {
       await setStoreSetting("maintenance", next);

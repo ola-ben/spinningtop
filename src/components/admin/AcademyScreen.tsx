@@ -27,8 +27,8 @@ import { formatNaira } from "@/lib/shop-data";
 import { useStoreSettings } from "@/lib/store-settings";
 import Busy from "@/components/Busy";
 import { StoreSwitch } from "./StoreSwitch";
-import { toast } from "./Toast";
-import { Badge, Card, Field, PageHeader, SearchInput, Select, StatCard, Toolbar, btn, inputClass, table } from "./ui";
+import { confirmAction, toast } from "./Toast";
+import { Badge, Card, Field, PageHeader, SearchInput, Select, StatCard, grid, Toolbar, btn, inputClass, table } from "./ui";
 
 /* /admin/academy — Training Academy courses and enquiries (supabase/academy.sql).
    Everything here is live: publishing a course shows it on /academy straight away. */
@@ -113,7 +113,7 @@ export default function AcademyScreen() {
   }
 
   async function remove(c: AcademyCourse) {
-    if (!window.confirm(`Delete “${c.title}”? Enquiries already sent for it are kept.`)) return;
+    if (!(await confirmAction({ title: `Delete “${c.title}”?`, message: "Enquiries already sent for it are kept. This can't be undone.", confirmLabel: "Delete course", danger: true }))) return;
     setBusyId(c.id);
     const err = await deleteCourse(c);
     await reloadCourses();
@@ -175,7 +175,7 @@ export default function AcademyScreen() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className={grid.stats}>
         <StatCard label="Published courses" value={courses ? String(published.length) : "—"} />
         <StatCard label="Drafts" value={courses ? String(all.length - published.length) : "—"} />
         <StatCard label="New enquiries" value={enquiries ? String(newEnquiries) : "—"} />
@@ -516,7 +516,7 @@ function EnquiriesCard({
   }
 
   async function remove(e: Enquiry) {
-    if (!window.confirm(`Delete the enquiry from ${e.name}?`)) return;
+    if (!(await confirmAction({ title: `Delete the enquiry from ${e.name}?`, message: "This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(e.id);
     const err = await deleteEnquiry(e.id);
     await reload();

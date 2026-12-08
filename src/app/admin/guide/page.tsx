@@ -48,7 +48,11 @@ const SECTIONS: { group: string; items: Section[] }[] = [
             <Points
               items={[
                 <>The menu on the left only shows the screens your role is allowed to use. If something is missing, ask the Owner to tick it in Team &amp; roles.</>,
-                <>Green and red messages at the bottom of the screen confirm what just happened (or why it didn&rsquo;t work).</>,
+                <>
+                  <B>Search</B> (top bar, or press <B>Ctrl + K</B> or <B>/</B>): type an order number, a name, a phone number, an email or a product. Pick a result to open it — orders and bookings open straight on the record.
+                </>,
+                <>On a phone, the bar at the bottom has Home, Orders, Sale, Search and Menu.</>,
+                <>Messages in the top-right corner confirm what just happened, with an icon for the kind of message (a tick when saved, a bin when deleted, a red warning when something didn&rsquo;t work). Hover over one to keep it on screen.</>,
                 <>Team members are kept out of the customer side: signing in as staff always brings you back here.</>,
               ]}
             />

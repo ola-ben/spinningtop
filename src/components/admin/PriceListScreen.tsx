@@ -6,8 +6,8 @@ import { downloadCsv, today } from "@/lib/csv";
 import { bulkUploadServices, deleteServices, saveService, setServiceActive, useServicePrices, type ServicePrice } from "@/lib/service-prices";
 import { formatNaira } from "@/lib/shop-data";
 import Busy from "@/components/Busy";
-import { toast } from "./Toast";
-import { Badge, Card, Field, PageHeader, SearchInput, Select, StatCard, Toolbar, btn, inputClass, table } from "./ui";
+import { confirmAction, toast } from "./Toast";
+import { Badge, Card, Field, PageHeader, SearchInput, Select, StatCard, grid, Toolbar, btn, inputClass, table } from "./ui";
 
 /* Admin → Price list: fixed-price services sold at the front desk (supabase/pos.sql).
    They appear as buttons on the Point of sale "Services" tab. CSV export + bulk upload. */
@@ -56,7 +56,7 @@ export default function PriceListScreen() {
   }
 
   async function removeSelected(ids: string[]) {
-    if (!window.confirm(`Delete ${ids.length} service${ids.length === 1 ? "" : "s"} from the price list? Past sales are not affected.`)) return;
+    if (!(await confirmAction({ title: `Delete ${ids.length} service${ids.length === 1 ? "" : "s"}?`, message: "They come off the price list. Past sales are not affected.", confirmLabel: "Delete", danger: true }))) return;
     const err = await deleteServices(ids);
     if (err) return toast(err, false);
     toast("Deleted");
@@ -95,7 +95,7 @@ export default function PriceListScreen() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className={grid.stats}>
         <StatCard label="Services" value={String(items.length)} icon="wallet" />
         <StatCard label="Active (shown in the till)" value={String(items.filter((i) => i.active).length)} />
         <StatCard label="Categories" value={String(categories.length - 1)} />

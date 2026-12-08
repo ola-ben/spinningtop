@@ -30,11 +30,11 @@ const toWhatsApp = (phone: string) => {
 
 /* Orders: status tabs → table → slide-over to update status, payment and notes.
    Data is live from Supabase (supabase/orders.sql). */
-export default function OrdersBoard() {
+export default function OrdersBoard({ initialQuery = "", initialOpen = null }: { initialQuery?: string; initialOpen?: string | null } = {}) {
   const { orders, loading, error, reload } = useAdminOrders();
   const [status, setStatus] = useState<OrderStatus | "All">("All");
-  const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedId, setSelectedId] = useState<string | null>(initialOpen);
   // Rows clicked on this device are marked "opened"; the filter shows opened / not opened.
   const { opened, markOpened } = useOpened("orders", orders, reload, (m) => toast(m, false));
   const [openedFilter, setOpenedFilter] = useState<OpenedFilter>("All");
