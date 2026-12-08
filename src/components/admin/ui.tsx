@@ -51,7 +51,7 @@ export function Card({
   flush?: boolean;
 }) {
   return (
-    <section className={`rounded-2xl bg-paper shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-1 ring-ink/[0.06] ${className}`}>
+    <section className={`min-w-0 rounded-2xl bg-paper shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-1 ring-ink/[0.06] ${className}`}>
       {(title || actions) && (
         <div className={`flex flex-wrap items-center justify-between gap-3 px-5 pt-5 ${flush ? "pb-4" : "pb-0"}`}>
           <div className="min-w-0">
@@ -220,7 +220,7 @@ export function SettingRow({ title, description, children }: { title: string; de
 
 /* Table styles — tables scroll sideways on small screens. */
 export const table = {
-  wrap: "overflow-x-auto px-3 pb-3",
+  wrap: "overflow-x-auto overscroll-x-contain px-3 pb-3 [-webkit-overflow-scrolling:touch]",
   table: "w-full min-w-[640px] border-separate border-spacing-0 text-left text-sm",
   th: "whitespace-nowrap bg-[#f3f4f6] px-4 py-3 text-xs font-medium text-ink/55 first:rounded-l-xl last:rounded-r-xl",
   td: "whitespace-nowrap border-b border-ink/[0.06] px-4 py-3.5 align-middle",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import DatePicker from "@/components/DatePicker";
 import {
   SCOPE_LABELS,
   couponValue,
@@ -290,10 +291,10 @@ function CouponForm({ editing, onCancel, onSaved }: { editing: Coupon | null; on
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Starts (optional)">
-            <input type="date" value={f.startsOn ?? ""} onChange={(e) => set("startsOn", e.target.value || null)} className={inputClass} />
+            <DatePicker label="Coupon starts" placeholder="Any time" value={f.startsOn ?? null} max={f.endsOn} onChange={(v) => set("startsOn", v)} />
           </Field>
           <Field label="Ends (optional)">
-            <input type="date" value={f.endsOn ?? ""} onChange={(e) => set("endsOn", e.target.value || null)} className={inputClass} />
+            <DatePicker label="Coupon ends" placeholder="Never" value={f.endsOn ?? null} min={f.startsOn} onChange={(v) => set("endsOn", v)} />
           </Field>
         </div>
 

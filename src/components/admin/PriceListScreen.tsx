@@ -224,7 +224,7 @@ function ServiceForm({ item, categories, onClose, onSaved }: { item: ServicePric
   const [error, setError] = useState("");
 
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-label={item ? "Edit service" : "Add service"}>
+    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-ink/40 p-4" role="dialog" aria-modal="true" aria-label={item ? "Edit service" : "Add service"}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -246,7 +246,7 @@ function ServiceForm({ item, categories, onClose, onSaved }: { item: ServicePric
           toast(item ? "Service saved" : "Service added");
           onSaved();
         }}
-        className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-paper p-6 shadow-2xl"
+        className="my-auto flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-paper p-5 shadow-2xl sm:p-6"
       >
         <h2 className="font-display text-lg font-semibold">{item ? "Edit service" : "Add service"}</h2>
         <Field label="Name" hint="e.g. 2 pieces Suit">

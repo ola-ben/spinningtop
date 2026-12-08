@@ -25,7 +25,7 @@ export type ToastKind =
   | "coupon"
   | "notify";
 
-type Toast = { id: number; text: string; title: string; kind: ToastKind; ms: number };
+type Toast = { id: number; text: string; title: string; kind: ToastKind; ms: number; action?: { label: string; onClick: () => void } };
 type Confirm = { id: number; title: string; message: string; confirmLabel: string; danger: boolean; resolve: (ok: boolean) => void };
 type State = { toasts: Toast[]; confirm: Confirm | null };
 
@@ -75,9 +75,13 @@ const TITLES: Record<ToastKind, string> = {
 };
 
 /** Shows a notification. ok=false for errors. */
-export function toast(text: string, ok = true, opts: { kind?: ToastKind; title?: string } = {}) {
+export function toast(
+  text: string,
+  ok = true,
+  opts: { kind?: ToastKind; title?: string; ms?: number; action?: { label: string; onClick: () => void } } = {},
+) {
   const kind = opts.kind ?? guessKind(text, ok);
-  const t: Toast = { id: nextId++, text, kind, title: opts.title ?? TITLES[kind], ms: kind === "error" ? 7000 : 4000 };
+  const t: Toast = { id: nextId++, text, kind, title: opts.title ?? TITLES[kind], ms: opts.ms ?? (kind === "error" ? 7000 : 4000), action: opts.action };
   set({ toasts: [t, ...state.toasts].slice(0, 4) });
 }
 
@@ -204,6 +208,18 @@ function ToastCard({ t }: { t: Toast }) {
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="text-[13px] font-semibold text-ink">{t.title}</p>
         <p className="mt-0.5 break-words text-[13px] leading-snug text-ink/65">{t.text}</p>
+        {t.action && (
+          <button
+            type="button"
+            onClick={() => {
+              t.action!.onClick();
+              dismiss(t.id);
+            }}
+            className="mt-1.5 cursor-pointer text-[13px] font-semibold text-brand hover:underline"
+          >
+            {t.action.label} →
+          </button>
+        )}
       </div>
       <button
         type="button"

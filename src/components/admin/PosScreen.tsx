@@ -461,10 +461,10 @@ export default function PosScreen() {
 
 function ReceiptModal({ receipt: r, onClose }: { receipt: Receipt; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-ink/40 p-4 print:static print:bg-transparent" role="dialog" aria-modal="true" aria-label="Sale complete">
+    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-ink/40 p-4 print:static print:bg-transparent" role="dialog" aria-modal="true" aria-label="Sale complete">
       {/* Print only the receipt */}
       <style>{`@media print { body * { visibility: hidden !important; } #pos-receipt, #pos-receipt * { visibility: visible !important; } #pos-receipt { position: absolute; left: 0; top: 0; width: 80mm; } }`}</style>
-      <div id="pos-receipt" className="w-full max-w-sm rounded-2xl bg-paper p-6 shadow-2xl print:max-w-none print:shadow-none">
+      <div id="pos-receipt" className="my-auto w-full max-w-sm rounded-2xl bg-paper p-6 shadow-2xl print:max-w-none print:shadow-none">
         <p className="text-center text-xs font-semibold uppercase tracking-wider text-emerald-700 print:hidden">Sale saved ✓</p>
         <p className="mt-1 text-center font-display text-lg font-bold">Spinning Top</p>
         <p className="text-center text-xs text-ink/55">

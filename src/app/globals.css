@@ -207,3 +207,21 @@ body[data-menu="open"] .floating-actions {
     opacity: 1;
   }
 }
+
+/* ── Admin on phones ──────────────────────────────────────────────────────
+   1. Anything inside a grid may shrink to the screen width. Without this a wide
+      table makes its grid column wider than the phone, pushing the page (and
+      the boxes below it) half off the screen. Tables scroll inside their box.
+   2. iPhone zooms in when you tap a box whose text is under 16px, leaving the
+      page zoomed and cut off. 16px on phones stops that. */
+.admin-shell .grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .admin-shell input:not([type="checkbox"]):not([type="radio"]),
+  .admin-shell select,
+  .admin-shell textarea {
+    font-size: 16px;
+  }
+}

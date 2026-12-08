@@ -26,6 +26,7 @@ import { formatOrderDate } from "@/lib/order-data";
 import { formatNaira } from "@/lib/shop-data";
 import { useStoreSettings } from "@/lib/store-settings";
 import Busy from "@/components/Busy";
+import DatePicker from "@/components/DatePicker";
 import { StoreSwitch } from "./StoreSwitch";
 import { confirmAction, toast } from "./Toast";
 import { Badge, Card, Field, PageHeader, SearchInput, Select, StatCard, grid, Toolbar, btn, inputClass, table } from "./ui";
@@ -402,7 +403,7 @@ function CourseForm({
               <input value={f.duration} onChange={(e) => set("duration", e.target.value)} maxLength={60} className={inputClass} />
             </Field>
             <Field label="Next intake" hint="Leave empty = start any time.">
-              <input type="date" value={f.nextIntake ?? ""} onChange={(e) => set("nextIntake", e.target.value || null)} className={inputClass} />
+              <DatePicker label="Next intake" placeholder="Start any time" value={f.nextIntake ?? null} onChange={(v) => set("nextIntake", v)} />
             </Field>
           </div>
           <Field label="Course link (optional)" hint="Telegram, YouTube or WhatsApp link. Shows a play button on the card and an “Open” button on the course.">

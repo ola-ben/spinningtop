@@ -59,20 +59,31 @@ function Count({ n, active = false }: { n: number; active?: boolean }) {
   );
 }
 
-function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function Nav({ pathname, onNavigate, folded = false }: { pathname: string; onNavigate?: () => void; folded?: boolean }) {
   const allowed = useAllowed();
   const badges = useBadges();
   return (
-    <nav aria-label="Admin" className="flex flex-col gap-5">
+    <nav aria-label="Admin" className={`flex flex-col ${folded ? "gap-2" : "gap-5"}`}>
       {ADMIN_NAV.map((section) => {
         const items = section.items.filter((i) => allowed(i.href));
         if (!items.length) return null;
         return (
           <div key={section.group}>
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink/35">{section.group}</p>
+            {folded ? (
+              <hr className="mx-2 mb-2 border-ink/[0.08]" aria-hidden="true" />
+            ) : (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink/35">{section.group}</p>
+            )}
             <ul className="flex flex-col gap-0.5">
               {items.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} count={badges[item.href] ?? 0} onNavigate={onNavigate} />
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={isActive(pathname, item.href)}
+                  count={badges[item.href] ?? 0}
+                  onNavigate={onNavigate}
+                  folded={folded}
+                />
               ))}
             </ul>
           </div>
@@ -82,21 +93,41 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
   );
 }
 
-function NavLink({ item, active, count, onNavigate }: { item: NavItem; active: boolean; count: number; onNavigate?: () => void }) {
+function NavLink({
+  item,
+  active,
+  count,
+  onNavigate,
+  folded = false,
+}: {
+  item: NavItem;
+  active: boolean;
+  count: number;
+  onNavigate?: () => void;
+  folded?: boolean;
+}) {
   return (
     <li>
       <Link
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+        aria-label={folded ? item.label : undefined}
+        title={folded ? item.label : undefined}
+        className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sm transition-colors ${folded ? "justify-center px-0" : "px-3"} ${
           active ? "bg-brand/[0.08] font-semibold text-brand" : "font-medium text-ink/70 hover:bg-[#f5f6fa] hover:text-ink"
         }`}
       >
         {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand" aria-hidden="true" />}
         <AdminIcon name={item.icon} className={`h-5 w-5 shrink-0 ${active ? "text-brand" : "text-ink/45 group-hover:text-ink/70"}`} />
-        <span className="flex-1 truncate">{item.label}</span>
-        <Count n={count} active={active} />
+        {folded ? (
+          count > 0 && <span className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-paper" aria-hidden="true" />
+        ) : (
+          <>
+            <span className="flex-1 truncate">{item.label}</span>
+            <Count n={count} active={active} />
+          </>
+        )}
       </Link>
     </li>
   );
@@ -109,9 +140,32 @@ const initials = (email: string) => {
 };
 
 /** Bottom of the sidebar: who is signed in, the live website, log out. */
-function AccountBox({ onNavigate }: { onNavigate?: () => void }) {
+function AccountBox({ onNavigate, folded = false }: { onNavigate?: () => void; folded?: boolean }) {
   const router = useRouter();
   const { email, role } = useAdminSession();
+  const logOut = async () => {
+    await signOutAdmin();
+    router.replace("/admin/login/");
+  };
+  if (folded)
+    return (
+      <div className="mt-6 flex flex-col items-center gap-1.5 border-t border-ink/[0.07] pt-4">
+        <Link
+          href="/admin/profile"
+          title={email || "My profile"}
+          aria-label="My profile"
+          className="mb-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-paper ring-offset-2 hover:ring-2 hover:ring-brand/30"
+        >
+          {initials(email || "st")}
+        </Link>
+        <Link href="/" target="_blank" title="View website" aria-label="View website" className="grid h-10 w-10 place-items-center rounded-xl text-ink/55 hover:bg-[#f5f6fa] hover:text-ink">
+          <AdminIcon name="external" className="h-5 w-5" />
+        </Link>
+        <button type="button" onClick={logOut} title="Log out" aria-label="Log out" className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-red-600 hover:bg-red-50">
+          <AdminIcon name="logout" className="h-5 w-5" />
+        </button>
+      </div>
+    );
   return (
     <div className="mt-6 flex flex-col gap-1.5 border-t border-ink/[0.07] pt-4">
       <Link href="/admin/profile" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#f5f6fa]">
@@ -194,6 +248,44 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const { email } = useAdminSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  // Desktop sidebar: full (icons + text) or folded (icons only). Remembered in this browser.
+  const [folded, setFolded] = useState(false);
+  // Slide only when you click — not when the saved choice is applied as the page loads.
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const t = setTimeout(() => {
+      setFolded(localStorage.getItem("admin-sidebar-folded") === "1");
+      raf = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
+    }, 0);
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  const toggleFold = useCallback(() => {
+    setFolded((f) => {
+      try {
+        localStorage.setItem("admin-sidebar-folded", f ? "0" : "1");
+      } catch {
+        /* private mode */
+      }
+      return !f;
+    });
+  }, []);
+  // Ctrl+B (⌘B on Mac) folds / unfolds.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleFold();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [toggleFold]);
+
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useSearchShortcut(openSearch);
 
@@ -217,19 +309,37 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   if (pathname.replace(/\/$/, "") === "/admin/login") return <div className="text-ink">{children}</div>;
 
   return (
-    <div className="min-h-screen bg-[#f5f6fa] text-ink">
+    <div className="admin-shell min-h-screen bg-[#f5f6fa] text-ink">
       <AdminToaster />
       {searchOpen && <SearchPalette onClose={() => setSearchOpen(false)} />}
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-ink/[0.07] bg-paper lg:flex">
-        <Link href="/admin" className="flex h-[68px] shrink-0 items-center px-6" aria-label="Spinning Top admin — dashboard">
-          <Image src="/spinning-top-logo.jpg" alt="Spinning Top" width={1168} height={424} className="h-9 w-auto" />
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-ink/[0.07] bg-paper lg:flex ${animate ? "transition-[width] duration-200 ease-out" : ""} ${
+          folded ? "w-[72px]" : "w-64"
+        }`}
+      >
+        <Link href="/admin" className={`flex h-[68px] shrink-0 items-center ${folded ? "justify-center" : "px-6"}`} aria-label="Spinning Top admin — dashboard">
+          {folded ? (
+            <Image src="/icon-192.png" alt="Spinning Top" width={192} height={192} className="h-9 w-9 rounded-lg" />
+          ) : (
+            <Image src="/spinning-top-logo.jpg" alt="Spinning Top" width={1168} height={424} className="h-9 w-auto" />
+          )}
         </Link>
-        <div className="flex flex-1 flex-col overflow-y-auto px-3 pb-4 pt-2">
-          <Nav pathname={pathname} />
+        {/* Edge button: fold to icons / show full menu */}
+        <button
+          type="button"
+          onClick={toggleFold}
+          aria-label={folded ? "Show full menu" : "Fold menu to icons"}
+          title={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
+          className="absolute -right-3.5 top-[21px] z-10 grid h-7 w-7 cursor-pointer place-items-center rounded-full border border-ink/10 bg-paper text-ink/55 shadow-sm transition-colors hover:border-brand/40 hover:text-brand"
+        >
+          <AdminIcon name="chevron" className={`h-4 w-4 transition-transform ${folded ? "-rotate-90" : "rotate-90"}`} />
+        </button>
+        <div className={`flex flex-1 flex-col overflow-y-auto overflow-x-hidden pb-4 pt-2 ${folded ? "px-2.5" : "px-3"}`}>
+          <Nav pathname={pathname} folded={folded} />
           <div className="mt-auto">
-            <AccountBox />
+            <AccountBox folded={folded} />
           </div>
         </div>
       </aside>
@@ -268,10 +378,21 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      <div className="lg:pl-64">
+      <div className={`${animate ? "transition-[padding] duration-200 ease-out" : ""} ${folded ? "lg:pl-[72px]" : "lg:pl-64"}`}>
         {/* Top bar */}
         <header className="sticky top-0 z-20 border-b border-ink/[0.07] bg-paper/90 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-3 sm:px-5 lg:h-[68px] lg:px-8">
+          <div className="flex h-16 w-full items-center gap-2 px-3 sm:px-5 lg:h-[68px] lg:px-6 2xl:px-8">
+            {/* Desktop: fold the sidebar to icons only, or show the full menu */}
+            <button
+              type="button"
+              onClick={toggleFold}
+              aria-label={folded ? "Show full menu" : "Fold menu to icons"}
+              title={folded ? "Show full menu (Ctrl+B)" : "Fold menu to icons (Ctrl+B)"}
+              aria-pressed={folded}
+              className="hidden h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl text-ink/60 transition-colors hover:bg-ink/[0.05] hover:text-brand lg:grid"
+            >
+              <AdminIcon name="sidebar" className="h-5 w-5" />
+            </button>
             <Link href="/admin" className="shrink-0 lg:hidden" aria-label="Dashboard">
               <Image src="/spinning-top-logo.jpg" alt="Spinning Top" width={1168} height={424} className="h-8 w-auto" />
             </Link>
@@ -307,7 +428,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto min-w-0 max-w-[1400px] px-3 pb-28 pt-5 sm:px-5 lg:px-8 lg:pb-10 lg:pt-7">
+        {/* Full width: pages use the whole screen beside the sidebar */}
+        <main className="w-full min-w-0 px-3 pb-28 pt-5 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6 2xl:px-8">
           <PageGate>{children}</PageGate>
         </main>
       </div>
