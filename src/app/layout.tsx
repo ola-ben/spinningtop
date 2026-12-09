@@ -3,6 +3,7 @@ import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import HashlessLinks from "@/components/HashlessLinks";
 import MaintenanceGate from "@/components/MaintenanceGate";
+import InstalledAppPrompt from "@/components/account/InstalledAppPrompt";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <HashlessLinks />
         <MaintenanceGate />
+        <InstalledAppPrompt />
       </body>
     </html>
   );

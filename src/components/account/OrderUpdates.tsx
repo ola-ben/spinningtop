@@ -19,7 +19,7 @@ import {
 
 type Help = "ios" | "blocked" | null;
 
-function useOrderUpdates() {
+export function useOrderUpdates() {
   const [state, setState] = useState<CustomerPushState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,14 +71,14 @@ function useOrderUpdates() {
 
 /* ── Icons ─────────────────────────────────────────────────────────────── */
 
-function Svg({ d, className = "h-5 w-5", stroke = 1.8 }: { d: string; className?: string; stroke?: number }) {
+export function Svg({ d, className = "h-5 w-5", stroke = 1.8 }: { d: string; className?: string; stroke?: number }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d={d} />
     </svg>
   );
 }
-const BELL =
+export const BELL =
   "M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0";
 const CHECK = "m4.5 12.75 6 6 9-13.5";
 const SHARE = "M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15M12 2.25v12m0-12-3 3m3-3 3 3";
@@ -89,7 +89,7 @@ const SETTINGS = "M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.1
 
 /* ── Help sheet: iPhone "Add to Home Screen", or notifications blocked ─── */
 
-function HelpSheet({ kind, onClose }: { kind: Exclude<Help, null>; onClose: () => void }) {
+export function HelpSheet({ kind, onClose }: { kind: Exclude<Help, null>; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
