@@ -16,6 +16,7 @@ import { toggleWishlist, useWishlist } from "@/lib/wishlist-store";
 import { AccountPanel } from "./AccountShell";
 import { AccountIcon, type AccountIconName } from "./AccountIcons";
 import Busy from "@/components/Busy";
+import { OrderUpdatesCard, OrderUpdatesSetting } from "./OrderUpdates";
 
 /* The pages inside /account. Profile, address and
    close account are saved in Supabase (src/lib/user-store.ts); orders and
@@ -147,6 +148,11 @@ export function AccountOverview() {
           <p className="text-ink/60">{me.address || "No address yet"}</p>
           <p className="text-ink/60">{me.phone}</p>
         </Box>
+        <div className="md:col-span-2">
+          <Box title="Order updates">
+            <OrderUpdatesSetting />
+          </Box>
+        </div>
       </div>
     </AccountPanel>
   );
@@ -379,6 +385,7 @@ export function AccountOrders() {
           <strong className="font-semibold">Order {placed}</strong> — you can follow its progress here.
         </p>
       )}
+      <OrderUpdatesCard justOrdered={!!placed} />
       <Tabs
         value={tab}
         onChange={setTab}

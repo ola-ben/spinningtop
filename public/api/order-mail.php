@@ -322,6 +322,21 @@ if (($o['type'] ?? '') === 'booking') {
   if (!isset($bMessages[$o['status']])) done(200, 'No email for this status');
   [$bSubject, $bIntro] = $bMessages[$o['status']];
 
+  // Phone notification to the customer (if they turned on updates — supabase/customer-push.sql).
+  $bid = (string) $o['id'];
+  $bPush = [
+    'New' => ["Booking $bid received", "We'll call or WhatsApp you shortly to confirm the details."],
+    'Contacted' => ["We've reached out about $bid", "Missed us? Reply on WhatsApp or give us a call."],
+    'Quoted' => ["Your quote is ready", "Booking $bid: check your email for the details."],
+    'Scheduled' => ["Booking $bid is scheduled", "Check your email for the date and details."],
+    'In progress' => ["Work has started", "We're working on your booking $bid now."],
+    'Completed' => ["Booking $bid is complete", "Thank you for choosing Spinning Top!"],
+    'Cancelled' => ["Booking $bid cancelled", "Questions? Chat with us on WhatsApp."],
+  ];
+  if (isset($bPush[$o['status']])) {
+    push_notify_customer($config, 'booking', $bid, $bPush[$o['status']][0], $bPush[$o['status']][1], $site . '/services/', 'cbooking-' . $bid);
+  }
+
   $note = trim($o['note'] ?? '');
   $bNote = in_array($note, ['Booking request sent from the website', ''], true) ? '' :
     '<p style="margin:0 0 16px;padding:12px 14px;background:#f6f4ef;border-radius:8px;font-size:14px;color:#333;"><b>Note from us:</b> ' . nl2br($h($note)) . '</p>';
@@ -415,6 +430,21 @@ $messages = [
 ];
 if (!isset($messages[$o['status']])) done(200, 'No email for this status');
 [$subject, $intro] = $messages[$o['status']];
+
+// Phone notification to the customer (if they turned on updates — supabase/customer-push.sql).
+$oid = (string) $o['id'];
+$oPush = [
+  'Received' => $paid ? ["Payment received ✓", "Order $oid is confirmed. We'll start on it shortly."] : ["Order $oid received", "We'll confirm it shortly."],
+  'Processing' => ["Order $oid is being prepared", "Our team is working on it now."],
+  'Ready for pickup' => ["Ready for pickup 🎉", "Order $oid is ready at our " . ($o['outlet'] ?: 'Spinning Top') . " outlet. Bring your order number."],
+  'Out for delivery' => ["Your order is on its way 🚚", "Order $oid is out for delivery. Keep your phone close."],
+  'Delivered' => ["Delivered — how did we do? ⭐", "Tap to rate your products from order $oid."],
+  'Cancelled' => ["Order $oid cancelled", "Questions? Chat with us on WhatsApp."],
+];
+if (isset($oPush[$o['status']])) {
+  push_notify_customer($config, 'order', $oid, $oPush[$o['status']][0], $oPush[$o['status']][1],
+    $o['status'] === 'Delivered' ? $site . '/account/reviews/' : $site . '/account/orders/?placed=' . rawurlencode($oid), 'corder-' . $oid);
+}
 
 $note = trim($o['note'] ?? '');
 $skipNotes = ['Order placed on the website', 'Status changed', 'Payment received online', 'Payment received online. Order re-opened.', ''];

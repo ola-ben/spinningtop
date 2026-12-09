@@ -6,7 +6,7 @@ import { db, supabaseReady } from "./supabase";
    Each device opts in with "Enable notifications" in the admin; new bookings
    and paid orders then ping it, even when the website is closed. */
 
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+export const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
 export type PushState =
   | "unsupported" // this browser can't do web push
@@ -15,12 +15,12 @@ export type PushState =
   | "off"
   | "on";
 
-const isIOS = () =>
+export const isIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const isStandalone = () =>
+export const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-function keyBytes(base64url: string) {
+export function keyBytes(base64url: string) {
   const b64 = base64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (base64url.length % 4)) % 4);
   const raw = atob(b64);
   const out = new Uint8Array(raw.length);
@@ -28,7 +28,7 @@ function keyBytes(base64url: string) {
   return out;
 }
 
-async function registration() {
+export async function registration() {
   return navigator.serviceWorker.register("/sw.js", { scope: "/" });
 }
 

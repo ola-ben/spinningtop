@@ -114,41 +114,61 @@ function push_notify_team($config, $title, $body, $url, $tag, &$report = null) {
     if (!$targets) { $say('no devices have notifications turned on'); return; }
     $say(count($targets) . ' device(s) to notify', false);
     $payload = json_encode(['title' => $title, 'body' => $body, 'url' => $url, 'tag' => $tag]);
-    $headers = [];
-    foreach ($targets as $t) {
-      $endpoint = (string) ($t['endpoint'] ?? '');
-      $p = parse_url($endpoint);
-      if (empty($p['scheme']) || empty($p['host'])) continue;
-      $audience = $p['scheme'] . '://' . $p['host'];
-      if (!isset($headers[$audience])) {
-        $headers[$audience] = push_vapid_header($config, $audience);
-        if (!$headers[$audience]) { $say('could not sign with the vapid key: ' . (openssl_error_string() ?: 'unknown openssl error')); continue; }
-      }
-      if (!$headers[$audience]) continue;
-      $bodyBytes = push_encrypt($payload, $t['p256dh'] ?? '', $t['auth'] ?? '');
-      if ($bodyBytes === null) { $say('could not encrypt the message: ' . (openssl_error_string() ?: 'unknown openssl error')); continue; }
-      $ch = curl_init($endpoint);
-      curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 10,
-        CURLOPT_HTTPHEADER => [
-          'Authorization: ' . $headers[$audience],
-          'Content-Encoding: aes128gcm',
-          'Content-Type: application/octet-stream',
-          'TTL: 86400',
-          'Urgency: high',
-        ],
-        CURLOPT_POSTFIELDS => $bodyBytes,
-      ]);
-      $answer = (string) curl_exec($ch);
-      $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-      $curlErr = curl_error($ch);
-      curl_close($ch);
-      // 404/410 = the device turned notifications off or the browser was reset.
-      if ($code === 404 || $code === 410) { push_rpc('push_forget', ['p_secret' => $config['secret'], 'p_endpoint' => $endpoint]); $say($p['host'] . ' says this device is gone — removed it', false); }
-      elseif ($code >= 200 && $code < 300) $say($p['host'] . ' accepted the notification (' . $code . ')', false);
-      else $say($p['host'] . ' answered ' . $code . ' ' . substr($curlErr ?: $answer, 0, 200));
-    }
+    push_deliver($config, $targets, $payload, $say, 'push_forget');
   } catch (Throwable $e) {
     $say($e->getMessage());
+  }
+}
+
+/** Pings the phone(s) of the customer who owns an order or booking ($kind = 'order' | 'booking'). */
+function push_notify_customer($config, $kind, $id, $title, $body, $url, $tag) {
+  $say = function ($msg, $isError = true) { if ($isError) error_log('customer push: ' . $msg); };
+  try {
+    if (empty($config['vapid_private_key']) || strlen(push_b64u_dec($config['vapid_private_key'])) !== 32) return;
+    if (!function_exists('openssl_pkey_derive') || !function_exists('hash_hkdf')) return;
+    $targets = push_rpc('customer_push_targets', ['p_secret' => $config['secret'], 'p_kind' => $kind, 'p_id' => (string) $id]);
+    if (!is_array($targets) || !isset($targets[0]['endpoint'])) return; // not set up yet, or this customer has no devices
+    $payload = json_encode(['title' => $title, 'body' => $body, 'url' => $url, 'tag' => $tag]);
+    push_deliver($config, $targets, $payload, $say, 'customer_push_forget');
+  } catch (Throwable $e) {
+    $say($e->getMessage());
+  }
+}
+
+/** Sends one message to a list of devices; forgets devices the push service says are gone. */
+function push_deliver($config, $targets, $payload, $say, $forgetFn) {
+  $headers = [];
+  foreach ($targets as $t) {
+    $endpoint = (string) ($t['endpoint'] ?? '');
+    $p = parse_url($endpoint);
+    if (empty($p['scheme']) || empty($p['host'])) continue;
+    $audience = $p['scheme'] . '://' . $p['host'];
+    if (!isset($headers[$audience])) {
+      $headers[$audience] = push_vapid_header($config, $audience);
+      if (!$headers[$audience]) { $say('could not sign with the vapid key: ' . (openssl_error_string() ?: 'unknown openssl error')); continue; }
+    }
+    if (!$headers[$audience]) continue;
+    $bodyBytes = push_encrypt($payload, $t['p256dh'] ?? '', $t['auth'] ?? '');
+    if ($bodyBytes === null) { $say('could not encrypt the message: ' . (openssl_error_string() ?: 'unknown openssl error')); continue; }
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 10,
+      CURLOPT_HTTPHEADER => [
+        'Authorization: ' . $headers[$audience],
+        'Content-Encoding: aes128gcm',
+        'Content-Type: application/octet-stream',
+        'TTL: 86400',
+        'Urgency: high',
+      ],
+      CURLOPT_POSTFIELDS => $bodyBytes,
+    ]);
+    $answer = (string) curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
+    curl_close($ch);
+    // 404/410 = the device turned notifications off or the browser was reset.
+    if ($code === 404 || $code === 410) { push_rpc($forgetFn, ['p_secret' => $config['secret'], 'p_endpoint' => $endpoint]); $say($p['host'] . ' says this device is gone — removed it', false); }
+    elseif ($code >= 200 && $code < 300) $say($p['host'] . ' accepted the notification (' . $code . ')', false);
+    else $say($p['host'] . ' answered ' . $code . ' ' . substr($curlErr ?: $answer, 0, 200));
   }
 }

@@ -1,6 +1,7 @@
-/* Spinning Top service worker — team notifications only.
-   Shows "New booking" / "New paid order" pushes sent by /api/order-mail.php,
-   and opens the right admin page when one is tapped. It does not cache pages. */
+/* Spinning Top service worker — phone notifications.
+   • Team: "New booking" / "New paid order" (opens the admin).
+   • Customers: order and booking updates (opens My account).
+   Both are sent by /api/order-mail.php. It does not cache pages. */
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -16,8 +17,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      icon: "/icon.png",
-      badge: "/icon.png",
+      icon: "/icon-192.png", // your logo, shown in colour beside the message
+      badge: "/notification-badge.png", // white logo shape for the Android status bar
       tag: data.tag || undefined,
       renotify: true,
       requireInteraction: false,
@@ -31,9 +32,10 @@ self.addEventListener("notificationclick", (event) => {
   const url = new URL((event.notification.data && event.notification.data.url) || "/admin/", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      // Reuse an open admin tab if there is one.
+      // Reuse an open tab of the same side (admin for team alerts, the website for customers).
+      const admin = new URL(url).pathname.startsWith("/admin");
       for (const client of list) {
-        if (client.url.includes("/admin") && "focus" in client) {
+        if (new URL(client.url).pathname.startsWith("/admin") === admin && "focus" in client) {
           client.navigate(url).catch(() => {});
           return client.focus();
         }
